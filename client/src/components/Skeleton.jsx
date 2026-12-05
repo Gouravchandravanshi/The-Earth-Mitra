@@ -64,7 +64,7 @@ export function ArticleSkeleton() {
 
 export function CollectionDetailSkeleton() {
   return <div>
-    <LoadingRegion label="Loading collection…" className="bg-[#FAFAF7] px-4 py-14">
+    <LoadingRegion label="Loading collection…" className="bg-brand-surface px-4 py-14">
       <div className="mx-auto max-w-7xl space-y-4 lg:px-4"><Skeleton className="h-10 w-2/3 sm:w-80" /><Skeleton className="h-4 w-3/4 sm:w-96" /><Skeleton className="h-4 w-24" /></div>
     </LoadingRegion>
     <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8"><ProductGridSkeleton /></div>

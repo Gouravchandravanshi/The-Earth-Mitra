@@ -28,6 +28,44 @@ Admin routes use the existing `token` HTTP-only cookie set by the login flow. Pu
 
 ### Product write fields
 
+#### Product variants
+
+In the admin panel, use **Products → Add product / Edit → Product variants → Add variant**.
+Each size has its own name, price, MRP, optional discounted price, stock and optional SKU.
+Enter a quantity and unit (`ml`, `l`, `g`, `kg`, or `unit`) to show a price per litre,
+kilogram or piece on the product page. Optional packed shipping measurements override
+the product measurements for that size.
+
+```json
+{
+  "variants": [
+    { "name": "250 ml glass bottle", "price": 150, "mrp": 180, "discountPrice": 125.5, "stock": 10, "quantity": 250, "unit": "ml", "sku": "OIL-250" },
+    { "name": "1 L bottle", "price": 403, "mrp": 525, "stock": 5, "quantity": 1, "unit": "l", "sku": "OIL-1L" }
+  ]
+}
+```
+
+Updates replace the variants array. Preserve each returned `_id` when editing an
+existing size; omit `_id` for new sizes. An empty array restores a single-price
+product. Names, IDs and non-empty SKUs must be unique within a product. Prices must
+be non-negative, MRP cannot be below price, discounted price cannot exceed price,
+and stock must be a non-negative integer. Up to 100 variants are supported.
+
+With variants, product-level pricing mirrors the first variant, and product stock
+is the sum of variant stocks. The storefront defaults to the first available size
+and shows every variant's price. Catalog cards open the size selector.
+
+The inventory panel uses `PATCH /api/products/:id/variants/:variantId/stock` with
+`{ "change": 5 }` (or a negative change). This admin-only operation adjusts the
+selected stock and total atomically and prevents negative variant stock.
+
+Cart additions and updates accept `variantId` alongside `productId` and `qty`.
+Remove a size using `DELETE /api/cart/:productId?variantId=...`. Checkout items must
+include `variantId` for products with variants. The server reloads saved prices,
+stock and shipping measurements; prices supplied by the browser are ignored.
+Order snapshots retain the selected size and SKU, including in invoices and shipping
+items. Existing products without variants continue to use their product price.
+
 `name`, `sku`, `description`, `price`, `discountPrice`, `stock`, `category`, `gallery`, `variants`, `suitableUses`, `storage`, `allergenInfo`, `shelfLife`, `eco_certified`, `origin`, `certifications`, `organicCertifications`, and `faqs` are writable by admins. Ratings, review counts, availability, slug, and uploaded `images` are server-managed. Mongoose schema validation also checks nested values and enum options.
 
 Example create/update body:

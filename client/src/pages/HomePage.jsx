@@ -32,27 +32,27 @@ const SLIDES = [
         headline: 'Pure Essentials',
         sub: "For A Bond That's Worth Celebrating",
         promo: { pct: 25, extra: '+3 Free products of your choice', code: 'FESTIVE25', valid: '3rd Sept' },
-        bg: 'from-[#f0ede8] to-[#e8e3dc]',
+        bg: 'from-brand-surface to-brand-light',
         img: 'https://images.unsplash.com/photo-1612869538502-b5baa439abd7?w=800&h=560&fit=crop&auto=format',
-        badgeBg: 'from-[#C0392B] to-[#E8702A]',
+        badgeBg: 'from-brand-green to-brand-green',
     },
     {
         tag: 'Ganapati Special',
         headline: 'Joyous Celebrations',
         sub: 'Begin With Pure Organic Ingredients',
         promo: { pct: 30, extra: 'Use Code FESTIVE30', code: 'FESTIVE30', valid: '15th Sept' },
-        bg: 'from-[#e8f0e8] to-[#d8ecd8]',
+        bg: 'from-brand-light to-brand-light',
         img: 'https://images.unsplash.com/photo-1578129377420-4795675e892e?w=800&h=560&fit=crop&auto=format',
-        badgeBg: 'from-[#2D5A2E] to-[#4A8A4C]',
+        badgeBg: 'from-brand-green to-brand-green',
     },
     {
         tag: 'Farm to Fork',
         headline: 'The Journey',
         sub: 'From Our Farms To Your Plates',
         promo: { pct: 20, extra: 'Free shipping above â‚¹599', code: 'ORGANIC20', valid: '30th Sept' },
-        bg: 'from-[#f5f0e8] to-[#ede5d8]',
+        bg: 'from-brand-surface to-brand-light',
         img: 'https://images.unsplash.com/photo-1704916029292-ec7b5976204c?w=800&h=560&fit=crop&auto=format',
-        badgeBg: 'from-[#C8952A] to-[#E8B840]',
+        badgeBg: 'from-brand-green to-brand-green',
     },
 ];
 /* â”€â”€â”€ Category icons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -79,10 +79,10 @@ function CategoryIcon({ cat, index }) {
         : cat.anim === 'bounce' ? 'category-icon-bounce' : 'category-icon-pop';
     return (<Link to={cat.path} className="flex flex-col items-center gap-2 flex-shrink-0 group cursor-pointer" onMouseEnter={() => { setHovered(true); setAnimKey(k => k + 1); }} onMouseLeave={() => setHovered(false)} style={{ animationDelay: `${index * 60}ms` }}>
       <div className="relative flex h-16 w-16 items-center justify-center transition-transform duration-300 group-hover:scale-110">
-        <Icon key={animKey} size={52} strokeWidth={2.1} className={`category-icon-main text-[#171717] ${hovered ? animationClass : ''}`} />
-        <Accent size={23} strokeWidth={2.4} className="category-icon-accent absolute -right-0.5 top-0.5 text-[#E7A321] transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
+        <Icon key={animKey} size={52} strokeWidth={2.1} className={`category-icon-main text-brand-charcoal transition-colors group-hover:text-brand-green group-focus-visible:text-brand-green ${hovered ? animationClass : ''}`} />
+        <Accent size={23} strokeWidth={2.4} className="category-icon-accent absolute -right-0.5 top-0.5 text-brand-accent transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
       </div>
-      <span className={`text-center whitespace-nowrap text-xs font-medium transition-colors duration-200 lg:text-[13px] ${hovered ? 'text-[#2D5A2E]' : 'text-gray-600'}`}>
+      <span className={`text-center whitespace-nowrap text-xs font-medium transition-colors duration-200 lg:text-[13px] ${hovered ? 'text-brand-green' : 'text-gray-600'}`}>
         {cat.label}
       </span>
     </Link>);
@@ -112,13 +112,13 @@ function CategoryCarousel() {
     }, []);
     return (
       <div className="relative">
-        <button type="button" onClick={() => scroll(-1)} aria-label="Previous categories" className="absolute left-0 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-transparent text-[#2C1A0E] sm:hidden">
+        <button type="button" onClick={() => scroll(-1)} aria-label="Previous categories" className="absolute left-0 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-transparent text-brand-charcoal sm:hidden hover:text-brand-green focus-visible:text-brand-green">
           <ChevronLeft size={20} />
         </button>
         <div ref={scrollRef} className="flex items-start justify-start gap-4 overflow-x-auto scroll-smooth px-8 pb-1 scrollbar-hide lg:justify-center lg:gap-8 lg:px-0">
           {CATEGORIES.map((cat, i) => <div key={cat.label} data-category-item className="shrink-0"><CategoryIcon cat={cat} index={i}/></div>)}
         </div>
-        <button type="button" onClick={() => scroll(1)} aria-label="Next categories" className="absolute right-0 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-transparent text-[#2C1A0E] sm:hidden">
+        <button type="button" onClick={() => scroll(1)} aria-label="Next categories" className="absolute right-0 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-transparent text-brand-charcoal sm:hidden hover:text-brand-green focus-visible:text-brand-green">
           <ChevronRight size={20} />
         </button>
       </div>
@@ -149,19 +149,19 @@ function HeroCarousel({ onShopNow }) {
 
           {/* Text side */}
           <div className="relative z-10">
-            <span key={`tag-${animKey}`} className={`inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4 text-white ${direction === 'right' ? 'animate-slide-left' : 'animate-slide-right'}`} style={{ background: `linear-gradient(to right, ${slide.badgeBg.includes('C0392B') ? '#C0392B,#E8702A' : slide.badgeBg.includes('2D5A2E') ? '#2D5A2E,#4A8A4C' : '#C8952A,#E8B840'})` }}>
+            <span key={`tag-${animKey}`} className={`inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4 text-white ${direction === 'right' ? 'animate-slide-left' : 'animate-slide-right'}`} style={{ background: 'linear-gradient(to right, var(--color-brand-green-dark), var(--color-brand-green))' }}>
               {slide.tag}
             </span>
 
-            <h1 key={`h1-${animKey}`} className={`text-4xl lg:text-5xl font-bold leading-tight mb-3 ${direction === 'right' ? 'animate-slide-left delay-100' : 'animate-slide-right delay-100'}`} style={{ fontFamily: 'Playfair Display, serif', color: '#C0392B' }}>
+            <h1 key={`h1-${animKey}`} className={`text-4xl lg:text-5xl font-bold leading-tight mb-3 ${direction === 'right' ? 'animate-slide-left delay-100' : 'animate-slide-right delay-100'}`} style={{ fontFamily: 'Playfair Display, serif', color: 'var(--color-brand-green)' }}>
               {slide.headline}
             </h1>
 
-            <p key={`sub-${animKey}`} className={`text-xl lg:text-2xl font-semibold text-[#2C1A0E] mb-8 ${direction === 'right' ? 'animate-slide-left delay-200' : 'animate-slide-right delay-200'}`}>
+            <p key={`sub-${animKey}`} className={`text-xl lg:text-2xl font-semibold text-brand-charcoal mb-8 ${direction === 'right' ? 'animate-slide-left delay-200' : 'animate-slide-right delay-200'}`}>
               {slide.sub}
             </p>
 
-            <div key={`promo-${animKey}`} className={`inline-flex items-center gap-4 rounded-full px-6 py-4 shadow-xl mb-4 animate-pulse-glow ${direction === 'right' ? 'animate-slide-up delay-300' : 'animate-slide-up delay-300'}`} style={{ background: `linear-gradient(to right, ${slide.badgeBg.includes('C0392B') ? '#C0392B,#E8702A' : slide.badgeBg.includes('2D5A2E') ? '#2D5A2E,#4A8A4C' : '#C8952A,#E8B840'})` }}>
+            <div key={`promo-${animKey}`} className={`inline-flex items-center gap-4 rounded-full px-6 py-4 shadow-xl mb-4 animate-pulse-glow ${direction === 'right' ? 'animate-slide-up delay-300' : 'animate-slide-up delay-300'}`} style={{ background: 'linear-gradient(to right, var(--color-brand-green-dark), var(--color-brand-green))' }}>
               <div className="text-white">
                 <div className="text-xs font-semibold uppercase tracking-wide">UP TO</div>
                 <div className="flex items-end gap-1">
@@ -174,16 +174,16 @@ function HeroCarousel({ onShopNow }) {
             </div>
 
             <div key={`code-${animKey}`} className={`mt-3 mb-2 animate-fade-in delay-400`}>
-              <span className="text-[#2C1A0E] text-sm">Use Code </span>
-              <span className="inline-block border border-[#2C1A0E] rounded px-2 py-0.5 text-sm font-bold text-[#2C1A0E] tracking-widest">{slide.promo.code}</span>
+              <span className="text-brand-charcoal text-sm">Use Code </span>
+              <span className="inline-block border border-brand-charcoal rounded px-2 py-0.5 text-sm font-bold text-brand-charcoal tracking-widest">{slide.promo.code}</span>
             </div>
-            <div className="flex items-center gap-2 text-[#2C1A0E] text-sm mb-8 animate-fade-in delay-400">
-              <span className="w-8 h-px bg-[#C8952A]"/>
+            <div className="flex items-center gap-2 text-brand-charcoal text-sm mb-8 animate-fade-in delay-400">
+              <span className="w-8 h-px bg-brand-green"/>
               <span>Valid till {slide.promo.valid}</span>
-              <span className="w-8 h-px bg-[#C8952A]"/>
+              <span className="w-8 h-px bg-brand-green"/>
             </div>
 
-            <button onClick={onShopNow} className="bg-[#2D5A2E] text-white font-bold px-8 py-3 rounded-full hover:bg-[#1e3d1f] transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 animate-fade-in delay-500">
+            <button onClick={onShopNow} className="bg-brand-green text-white font-bold px-8 py-3 rounded-full hover:bg-brand-green-dark transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 animate-fade-in delay-500 focus-visible:bg-brand-green-dark">
               Shop Now
             </button>
           </div>
@@ -196,9 +196,9 @@ function HeroCarousel({ onShopNow }) {
             {/* Badge */}
             <div className="absolute top-0 right-0 lg:-right-2">
               <div className="relative w-28 h-28 animate-pulse-glow rounded-full cursor-pointer">
-                <div className="absolute inset-0 rounded-full border-4 border-[#C8952A] bg-white flex flex-col items-center justify-center shadow-xl hover:scale-105 transition-transform">
-                  <div className="text-[#E8702A] text-base font-black leading-none">{slide.tag.split(' ')[0]}</div>
-                  <div className="text-[#C8952A] text-xl font-black leading-none">SALE</div>
+                <div className="absolute inset-0 rounded-full border-4 border-brand-accent bg-white flex flex-col items-center justify-center shadow-xl hover:scale-105 transition-transform">
+                  <div className="text-brand-green text-base font-black leading-none">{slide.tag.split(' ')[0]}</div>
+                  <div className="text-brand-green text-xl font-black leading-none">SALE</div>
                 </div>
               </div>
             </div>
@@ -207,16 +207,16 @@ function HeroCarousel({ onShopNow }) {
       </div>
 
       {/* Prev / Next arrows */}
-      <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full shadow-md flex items-center justify-center text-[#2C1A0E] hover:scale-110 transition-all z-20">
+      <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full shadow-md flex items-center justify-center text-brand-charcoal hover:scale-110 transition-all z-20 hover:text-brand-green focus-visible:bg-white focus-visible:text-brand-green">
         â€¹
       </button>
-      <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full shadow-md flex items-center justify-center text-[#2C1A0E] hover:scale-110 transition-all z-20">
+      <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full shadow-md flex items-center justify-center text-brand-charcoal hover:scale-110 transition-all z-20 hover:text-brand-green focus-visible:bg-white focus-visible:text-brand-green">
         â€º
       </button>
 
       {/* Dots */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
-        {SLIDES.map((_, i) => (<button key={i} onClick={() => goTo(i, i > current ? 'right' : 'left')} className={`rounded-full transition-all duration-300 ${i === current ? 'w-7 h-2.5 bg-[#2D5A2E]' : 'w-2.5 h-2.5 bg-gray-300 hover:bg-gray-400'}`}/>))}
+        {SLIDES.map((_, i) => (<button key={i} onClick={() => goTo(i, i > current ? 'right' : 'left')} className={`rounded-full transition-all duration-300 ${i === current ? 'w-7 h-2.5 bg-brand-green' : 'w-2.5 h-2.5 bg-gray-300 hover:bg-brand-accent'}`}/>))}
       </div>
     </section>);
 }
@@ -246,7 +246,7 @@ function BannerImage({ src, alt }) {
   return <div className={`relative ${status === 'loading' ? 'min-h-[440px] sm:min-h-[300px] lg:min-h-[460px]' : ''}`}>
     {status === 'loading' && <div role="status" className="absolute inset-0"><span className="sr-only">Loading banner…</span><Skeleton className="h-full w-full rounded-none" /></div>}
     {status === 'error'
-      ? <div className="grid min-h-[300px] place-items-center px-8 text-center text-[#2D5A2E]">{alt}</div>
+      ? <div className="grid min-h-[300px] place-items-center px-8 text-center text-brand-green">{alt}</div>
       : <img src={src} alt={alt} className={`block h-auto w-full ${status === 'loading' ? 'opacity-0' : ''}`} onLoad={() => setStatus('loaded')} onError={() => setStatus('error')} />}
   </div>;
 }
@@ -305,7 +305,7 @@ function BannerCarousel() {
 
   return (
     <section
-      className="group relative w-full touch-pan-y overflow-hidden bg-[#F5F1EB]"
+      className="group relative w-full touch-pan-y overflow-hidden bg-brand-light"
       aria-label="Featured offers"
       onPointerDown={handleTouchStart}
       onPointerUp={handleTouchEnd}
@@ -338,7 +338,7 @@ function BannerCarousel() {
         type="button"
         onClick={() => showSlide(current - 1)}
         aria-label="Previous banner"
-        className="absolute left-6 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/20 text-[#2C1A0E] shadow-sm backdrop-blur-sm transition hover:bg-[#C8952A]/90 active:bg-[#C8952A] focus-visible:bg-[#C8952A] sm:left-8 sm:flex sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+        className="absolute left-6 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/20 text-brand-charcoal shadow-sm backdrop-blur-sm transition hover:bg-brand-green/90 hover:text-white active:bg-brand-green active:text-white focus-visible:bg-brand-green focus-visible:text-white sm:left-8 sm:flex sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
       >
         <ChevronLeft size={26} />
       </button>
@@ -346,7 +346,7 @@ function BannerCarousel() {
         type="button"
         onClick={() => showSlide(current + 1)}
         aria-label="Next banner"
-        className="absolute right-6 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/20 text-[#2C1A0E] shadow-sm backdrop-blur-sm transition hover:bg-[#C8952A]/90 active:bg-[#C8952A] focus-visible:bg-[#C8952A] sm:right-8 sm:flex sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+        className="absolute right-6 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/20 text-brand-charcoal shadow-sm backdrop-blur-sm transition hover:bg-brand-green/90 hover:text-white active:bg-brand-green active:text-white focus-visible:bg-brand-green focus-visible:text-white sm:right-8 sm:flex sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
       >
         <ChevronRight size={26} />
       </button>
@@ -358,7 +358,7 @@ function BannerCarousel() {
             onClick={() => showSlide(index)}
             aria-label={`Show banner ${index + 1}`}
             aria-current={index === current ? 'true' : undefined}
-            className={`h-2.5 rounded-full transition-all ${index === current ? 'w-7 bg-[#2D5A2E]' : 'w-2.5 bg-white/80 hover:bg-white'}`}
+            className={`h-2.5 rounded-full transition-all ${index === current ? 'w-7 bg-brand-green' : 'w-2.5 bg-white/80 hover:bg-brand-mint focus-visible:bg-brand-mint'}`}
           />
         ))}
       </div>
@@ -465,7 +465,7 @@ export default function HomePage() {
       <section className="bg-white pt-2 pb-10">
         <div className="mx-auto w-full px-4 lg:px-0" style={{ maxWidth: '1392px' }}>
           <div className="text-center mb-8">
-            <h2 className="text-[40px] font-bold leading-tight text-[#2C1A0E]">Bestsellers</h2>
+            <h2 className="text-[40px] font-bold leading-tight text-brand-charcoal">Bestsellers</h2>
           </div>
           {bestsellersLoading ? <ProductGridSkeleton home label="Loading bestseller products…" />
             : bestsellersError ? <p role="alert" className="py-8 text-center text-sm text-red-700">{bestsellersError}</p>
@@ -474,7 +474,7 @@ export default function HomePage() {
               </div>
                 : <p className="py-8 text-center text-sm text-gray-500">Add products to your active “Bestsellers” collection to show them here.</p>}
           <div className="text-center mt-10">
-            <Link to="/products" className="inline-block border-2 border-[#2D5A2E] text-[#2D5A2E] font-bold px-8 py-3 rounded-full hover:bg-[#2D5A2E] hover:text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+            <Link to="/products" className="inline-block border-2 border-brand-green text-brand-green font-bold px-8 py-3 rounded-full hover:bg-brand-green hover:text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:bg-brand-green focus-visible:text-white">
               View All Products
             </Link>
           </div>
@@ -482,12 +482,12 @@ export default function HomePage() {
       </section>
 
       {/* Exclusive Combos */}
-      <section className="py-14 border-y border-gray-100 bg-[#FAFAF7]">
+      <section className="py-14 border-y border-gray-100 bg-brand-surface">
         <div className="mx-auto w-full px-4 lg:px-0" style={{ maxWidth: '1392px' }}>
           <div className="mb-10 text-center">
-            <h2 className="section-heading font-bold text-[#2C1A0E]">Exclusive Combos</h2>
+            <h2 className="section-heading font-bold text-brand-charcoal">Exclusive Combos</h2>
             <p className="mt-2 text-sm text-gray-500">Curated bundles, bigger savings</p>
-            <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-[#C8952A]"/>
+            <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-brand-accent"/>
           </div>
           {comboLoading ? <ProductGridSkeleton home label="Loading combo products…" />
             : comboLoadError ? <p role="alert" className="py-8 text-center text-sm text-red-700">{comboLoadError}</p>
@@ -499,12 +499,12 @@ export default function HomePage() {
       </section>
 
       {/* More products from the catalog API */}
-      {(productsLoading || moreProducts.length > 0 || productLoadError) && <section className="py-14 bg-[#FAFAF7] border-y border-gray-100">
+      {(productsLoading || moreProducts.length > 0 || productLoadError) && <section className="py-14 bg-brand-surface border-y border-gray-100">
         <div className="mx-auto w-full px-4 lg:px-0" style={{ maxWidth: '1392px' }}>
           <div className="text-center mb-10">
-            <h2 className="section-heading font-bold text-[#2C1A0E]">More to Explore</h2>
+            <h2 className="section-heading font-bold text-brand-charcoal">More to Explore</h2>
             <p className="text-gray-500 text-sm mt-2">More of our organic essentials</p>
-            <div className="w-16 h-1 bg-[#C8952A] mx-auto mt-3 rounded-full"/>
+            <div className="w-16 h-1 bg-brand-accent mx-auto mt-3 rounded-full"/>
           </div>
           {productLoadError && <p role="alert" className="mb-5 text-center text-sm text-red-700">{productLoadError}</p>}
           {productsLoading ? <ProductGridSkeleton home label="Loading more products…" /> : <div className="grid justify-center gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 330px))' }}>
@@ -514,11 +514,11 @@ export default function HomePage() {
       </section>}
 
       {/* Why Choose */}
-      <section className="py-14 bg-[#FAFAF7] border-y border-gray-100">
+      <section className="py-14 bg-brand-surface border-y border-gray-100">
         <div className="max-w-[1680px] mx-auto px-5 lg:px-10">
           <div className="text-center mb-12">
-            <h2 className="section-heading font-bold text-[#2C1A0E]">Why Choose Earth Mitra Farmers</h2>
-            <div className="w-16 h-1 bg-[#2D5A2E] mx-auto mt-3 rounded-full"/>
+            <h2 className="section-heading font-bold text-brand-charcoal">Why Choose Earth Mitra Farmers</h2>
+            <div className="w-16 h-1 bg-brand-accent mx-auto mt-3 rounded-full"/>
           </div>
           <WhyChooseCarousel />
         </div>
@@ -537,9 +537,9 @@ export default function HomePage() {
       <section className="py-14 bg-white">
         <div className="max-w-[1680px] mx-auto px-5 lg:px-10">
           <div className="text-center mb-10">
-            <h2 className="section-heading font-bold text-[#2C1A0E]">Recipes</h2>
+            <h2 className="section-heading font-bold text-brand-charcoal">Recipes</h2>
             <p className="text-gray-500 text-sm mt-2">Cook with the goodness of organic</p>
-            <div className="w-16 h-1 bg-[#C8952A] mx-auto mt-3 rounded-full"/>
+            <div className="w-16 h-1 bg-brand-accent mx-auto mt-3 rounded-full"/>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {editorialLoading && <ContentGridSkeleton label="Loading recipes…" className="md:col-span-3" />}
@@ -548,7 +548,7 @@ export default function HomePage() {
                   <img src={recipe.coverImage || vikasBanner} alt={recipe.title} className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-500"/>
                 </div>
                 <div className="p-5">
-                  <h3 className="text-sm font-bold text-[#2D5A2E] mb-1 leading-snug group-hover:underline">{recipe.title}</h3>
+                  <h3 className="text-sm font-bold text-brand-green mb-1 leading-snug group-hover:underline">{recipe.title}</h3>
                   <p className="text-xs text-gray-500 mb-3">{recipe.readTime || 5} min read</p>
                   <p className="text-xs text-gray-600 leading-relaxed line-clamp-3">{recipe.excerpt}</p>
                 </div>
@@ -559,11 +559,11 @@ export default function HomePage() {
       </section>
 
       {/* Certifications */}
-      <section ref={certRef} className="py-14 bg-[#F5F1EB]">
+      <section ref={certRef} className="py-14 bg-brand-light">
         <div className="max-w-[1680px] mx-auto px-5 lg:px-10">
           <div className="text-center mb-12">
-            <h2 className="section-heading font-bold text-[#2C1A0E]">Organic Certifications</h2>
-            <div className="w-16 h-1 bg-[#C8952A] mx-auto mt-3 rounded-full"/>
+            <h2 className="section-heading font-bold text-brand-charcoal">Organic Certifications</h2>
+            <div className="w-16 h-1 bg-brand-accent mx-auto mt-3 rounded-full"/>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-10 lg:gap-20">
             {[
@@ -590,9 +590,9 @@ export default function HomePage() {
       <section className="py-14 bg-white">
         <div className="max-w-[1680px] mx-auto px-5 lg:px-10">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-[#2C1A0E]" style={{ fontFamily: 'Playfair Display, serif' }}>Blogs</h2>
+            <h2 className="text-3xl font-bold text-brand-charcoal" style={{ fontFamily: 'Playfair Display, serif' }}>Blogs</h2>
             <p className="text-gray-500 text-sm mt-2">Stories, tips, and knowledge from our organic world</p>
-            <div className="w-16 h-1 bg-[#2D5A2E] mx-auto mt-3 rounded-full"/>
+            <div className="w-16 h-1 bg-brand-accent mx-auto mt-3 rounded-full"/>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {editorialLoading && <ContentGridSkeleton label="Loading blog posts…" className="md:col-span-3" />}
@@ -601,15 +601,15 @@ export default function HomePage() {
                   <img src={blog.coverImage || vikasBanner} alt={blog.title} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"/>
                 </div>
                 <div className="p-5">
-                  <span className="text-xs font-semibold text-[#C8952A] uppercase tracking-wide">{blog.category}</span>
-                  <h3 className="text-sm font-bold text-[#2C1A0E] mt-1 mb-2 leading-snug group-hover:text-[#2D5A2E] transition-colors line-clamp-2">{blog.title}</h3>
+                  <span className="text-xs font-semibold text-brand-green uppercase tracking-wide">{blog.category}</span>
+                  <h3 className="text-sm font-bold text-brand-charcoal mt-1 mb-2 leading-snug group-hover:text-brand-green transition-colors line-clamp-2">{blog.title}</h3>
                   <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{blog.excerpt}</p>
                 </div>
               </Link>))}
             {!editorialLoading && blogs.length === 0 && <p className="py-8 text-center text-sm text-gray-500 md:col-span-3">No blog posts have been published yet.</p>}
           </div>
           <div className="text-center mt-10">
-            <Link to="/blogs" className="inline-block border-2 border-[#2D5A2E] text-[#2D5A2E] font-bold px-8 py-3 rounded-full hover:bg-[#2D5A2E] hover:text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+            <Link to="/blogs" className="inline-block border-2 border-brand-green text-brand-green font-bold px-8 py-3 rounded-full hover:bg-brand-green hover:text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:bg-brand-green focus-visible:text-white">
               View All Blogs
             </Link>
           </div>

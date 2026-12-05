@@ -96,3 +96,49 @@ test('completed checkout still requires a valid payment signature', async () => 
   const res = response(); await controller.verifyGuestPayment(request, res);
   assert.equal(res.statusCode, 400);
 });
+
+const smallId = '507f1f77bcf86cd799439021', largeId = '507f1f77bcf86cd799439022';
+function withVariants() {
+  product.variants = [
+    { _id: smallId, name: '250 ml bottle', price: 150, discountPrice: 125, mrp: 180, stock: 5, quantity: 250, unit: 'ml' },
+    { _id: largeId, name: '1 L bottle', price: 403.25, stock: 3, shippingParcel: { weightKg: 1.2, lengthCm: 12, breadthCm: 12, heightCm: 24 } },
+  ];
+}
+
+test('checkout prices each variant on the server and preserves distinct lines and shipping measurements', async () => {
+  withVariants();
+  const request = req();
+  request.body.items = [
+    { productId, variantId: smallId, qty: 1, price: 0.01 },
+    { productId, variantId: largeId, qty: 1, price: 0.01 },
+    { productId, variantId: smallId, qty: 1, price: 0.01 },
+  ];
+  const res = response(); await controller.createGuestRazorpayOrder(request, res);
+  assert.equal(res.statusCode, 201);
+  assert.deepEqual(snapshots[0].items.map(item => [item.variantId, item.price, item.qty]), [[smallId, 125, 2], [largeId, 403.25, 1]]);
+  assert.equal(snapshots[0].subtotal, 653.25);
+  assert.equal(res.data.amount, 65325);
+  assert.equal(snapshots[0].items[0].variantName, '250 ml bottle');
+  assert.match(snapshots[0].items[0].name, /250 ml bottle/);
+  assert.equal(deliveryCalls[0].items[1].product.shippingParcel.weightKg, 1.2);
+});
+
+test('missing, invalid and sold-out variants cannot create a payment', async () => {
+  withVariants();
+  for (const variantId of [undefined, 'bad-id', '507f1f77bcf86cd799439023']) {
+    const request = req(); request.body.items = [{ productId, variantId, qty: 1 }];
+    const res = response(); await controller.createGuestRazorpayOrder(request, res);
+    assert.equal(res.statusCode, 400);
+  }
+  product.variants[0].stock = 0;
+  const request = req(); request.body.items = [{ productId, variantId: smallId, qty: 1 }];
+  const res = response(); await controller.createGuestRazorpayOrder(request, res);
+  assert.equal(res.statusCode, 409); assert.equal(paymentCreates, 0);
+});
+
+test('duplicate variant lines cannot bypass stock or quantity limits', async () => {
+  withVariants();
+  const request = req(); request.body.items = [{ productId, variantId: smallId, qty: 3 }, { productId, variantId: smallId, qty: 3 }];
+  const res = response(); await controller.createGuestRazorpayOrder(request, res);
+  assert.equal(res.statusCode, 409); assert.equal(paymentCreates, 0);
+});

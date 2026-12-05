@@ -1,7 +1,8 @@
+import BrandLogo from './BrandLogo.jsx'
 import { useState, useEffect } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { LayoutDashboard, Package, Layers, ShoppingBag, Menu, Moon, Sun, Leaf } from 'lucide-react'
+import { LayoutDashboard, Package, Layers, ShoppingBag, Menu, Moon, Sun } from 'lucide-react'
 import { setUser, useSendMutation } from './store.js'
 const groups = [['SALES', [['Orders', '/orders'], ['Invoices & Billing', '/billing'], ['Returns & Refunds', '/returns'], ['Payments', '/payments'], ['Customers', '/customers']]],
   ['CATALOG', [['Products', '/products'], ['Collections', '/collections'], ['Categories', '/categories'], ['Inventory', '/inventory'], ['Reviews', '/reviews']]],
@@ -15,7 +16,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-bg text-ink">
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col gap-[18px] overflow-y-auto border-r border-line bg-card px-4 pb-[18px] pt-[22px] transition-transform lg:translate-x-0 ${open ? '' : '-translate-x-full'}`}>
-        <div className="flex items-center gap-2.5 px-2"><span className="grid size-9 place-items-center rounded-[10px] bg-forest-600"><Leaf size={20} color="#fff" /></span><b className="text-lg text-ink">Earth Mitra Admin</b></div>
+        <NavLink to="/" className="flex items-center gap-3 rounded-xl px-2 py-1 hover:bg-forest-50" aria-label="Earth Mitra admin home"><BrandLogo className="w-20" /><span className="text-sm font-semibold text-ink">Admin<br /><span className="text-xs font-normal text-mute">Earth Mitra Farmers</span></span></NavLink>
         <div className="flex flex-col gap-3">
           <NavLink to="/" end onClick={() => setOpen(false)} className={({ isActive }) => `flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-xs ${isActive ? 'border-l-[3px] border-forest-600 bg-forest-50 font-semibold text-forest-600' : 'text-mute'}`}><LayoutDashboard size={15} />Dashboard</NavLink>
           <div onClick={() => setOpen(false)} className="space-y-3 text-[11px] leading-[1.75] text-mute">{groups.map(([g, items]) => (
@@ -25,7 +26,7 @@ export default function Layout() {
       </aside>
       <div className="lg:pl-[260px]">
         <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-line bg-card px-4 lg:px-7">
-          <button className="lg:hidden" onClick={() => setOpen(!open)}><Menu /></button>
+          <button aria-label="Toggle admin menu" className="lg:hidden" onClick={() => setOpen(!open)}><Menu /></button><NavLink to="/" className="lg:hidden" aria-label="Earth Mitra admin home"><BrandLogo className="w-12" /></NavLink>
           <div className="hidden h-10 w-[420px] max-w-full items-center rounded-lg border border-line bg-bg px-3 text-sm text-[#a99c8e] sm:flex"><span className="flex-1">⌕  Search orders, products, customers…</span><span>⌘ K</span></div>
           <div className="ml-auto flex items-center gap-4">
             <span className="hidden text-sm font-medium text-forest-600 sm:block">View store ↗</span>

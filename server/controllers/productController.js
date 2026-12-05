@@ -3,6 +3,7 @@ const Product = require("../models/Product");
 const Category = require("../models/Category");
 const Collection = require("../models/Collection");
 const slugify = require("slugify");
+const { validateVariants } = require('../services/productVariants');
 const { uploadToCloudinary, deleteFromCloudinary } = require("../utils/cloudinary");
 
 const editableFields = [
@@ -22,6 +23,11 @@ const assignProductFields = (product, body) => {
   }
   if (body.name !== undefined && !body.name.trim()) return "name cannot be empty";
   if (body.description !== undefined && !body.description.trim()) return "description cannot be empty";
+  if (body.variants !== undefined) {
+    const error = validateVariants(body.variants);
+    if (error) return error;
+  }
+  if (body.stock !== undefined && body.variants === undefined && product.variants?.length) return 'Adjust stock for a specific variant';
   for (const field of editableFields) {
     if (body[field] !== undefined) product[field] = body[field];
   }
@@ -58,6 +64,13 @@ const assignProductFields = (product, body) => {
     if (storage.minTemperatureC != null && storage.maxTemperatureC != null && Number(storage.minTemperatureC) > Number(storage.maxTemperatureC)) return "storage.minTemperatureC cannot exceed storage.maxTemperatureC";
   }
   if (body.faqs !== undefined && (!Array.isArray(body.faqs) || body.faqs.length > 50 || body.faqs.some(faq => !faq || typeof faq.question !== "string" || !faq.question.trim() || faq.question.length > 500 || typeof faq.answer !== "string" || !faq.answer.trim() || faq.answer.length > 3000))) return "faqs must contain up to 50 question and answer pairs";
+  if (product.variants?.length) {
+    const first = product.variants[0];
+    product.price = first.price ?? product.price;
+    product.mrp = first.mrp ?? first.price ?? product.mrp;
+    product.discountPrice = first.discountPrice || 0;
+    if (product.variants.every(variant => variant.stock != null)) product.stock = product.variants.reduce((sum, variant) => sum + Number(variant.stock), 0);
+  }
   if (product.mrp > 0 && product.mrp < product.price) return "MRP must be greater than or equal to the overall price";
   if (product.discountPrice > product.price) return "Discounted price must be less than or equal to the overall price";
   return null;
@@ -107,7 +120,7 @@ const getAllProducts = async (req, res) => {
     const sortOptions = { newest: { createdAt: -1, _id: -1 }, price_asc: { price: 1, _id: 1 }, price_desc: { price: -1, _id: -1 }, rating: { avgRating: -1, _id: -1 }, reviews: { numReviews: -1, _id: -1 } };
     const total = await Product.countDocuments(query);
     const products = await Product.find(query)
-      .select("name slug sku mrp price discountPrice stock images category eco_certified avgRating numReviews")
+      .select("name slug sku mrp price discountPrice stock variants images category eco_certified avgRating numReviews")
       .populate("category", "name slug")
       .sort(sortOptions[sort] || sortOptions.newest)
       .skip((page - 1) * limit)
@@ -129,7 +142,7 @@ const getAdminProducts = async (req, res) => {
     const [total, products] = await Promise.all([
       Product.countDocuments(),
       Product.find()
-        .select("name slug sku description mrp price discountPrice stock images gallery category variants packContains suitableUses storage allergenInfo shelfLife eco_certified origin certifications organicCertifications faqs shippingParcel createdAt updatedAt")
+        .select("name slug sku description mrp price discountPrice stock variants images gallery category packContains suitableUses storage allergenInfo shelfLife eco_certified origin certifications organicCertifications faqs shippingParcel createdAt updatedAt")
         .populate("category", "name slug")
         .sort({ updatedAt: -1, _id: -1 })
         .skip((page - 1) * limit)
@@ -151,7 +164,7 @@ const getProductBySlug = async (req, res) => {
     if (!product) return res.status(404).json({ message: "Product not found" });
 
     const relatedProducts = await Product.find({ category: product.category?._id || product.category, _id: { $ne: product._id } })
-      .select("name slug price discountPrice stock images avgRating numReviews")
+      .select("name slug price discountPrice stock variants images avgRating numReviews")
       .sort({ avgRating: -1, numReviews: -1, _id: 1 })
       .limit(4)
       .lean();
@@ -194,7 +207,7 @@ const getRelatedProducts = async (req, res) => {
     const product = await Product.findOne({ slug: req.params.slug }).select("_id category").lean();
     if (!product) return res.status(404).json({ message: "Product not found" });
     const products = await Product.find({ category: product.category, _id: { $ne: product._id } })
-      .select("name slug price discountPrice stock images avgRating numReviews")
+      .select("name slug price discountPrice stock variants images avgRating numReviews")
       .sort({ avgRating: -1, numReviews: -1, _id: 1 }).limit(limit).lean();
     return res.json({ products });
   } catch (error) {
@@ -267,4 +280,19 @@ const deleteProductImage = async (req, res) => {
   }
 };
 
-module.exports = { createProduct, getAllProducts, getAdminProducts, getProductBySlug, getRelatedProducts, updateProduct, deleteProduct, uploadProductImages, deleteProductImage };
+const adjustVariantStock = async (req, res) => {
+  try {
+    const { id, variantId } = req.params;
+    const change = Number(req.body?.change);
+    if (!validObjectId(id) || !validObjectId(variantId) || !Number.isSafeInteger(change) || !change) return invalid(res, 'Choose a variant and a non-zero whole-number stock change');
+    const product = await Product.findOneAndUpdate(
+      { _id: id, variants: { $elemMatch: { _id: variantId, stock: { $exists: true, $gte: Math.max(0, -change) } } } },
+      { $inc: { 'variants.$.stock': change, stock: change } },
+      { new: true }
+    );
+    if (!product) return res.status(409).json({ message: 'Variant stock is missing or insufficient. Refresh inventory or set its stock in the product editor.' });
+    return res.json(product);
+  } catch { return res.status(500).json({ message: 'Unable to adjust variant stock' }); }
+};
+
+module.exports = { createProduct, getAllProducts, getAdminProducts, getProductBySlug, getRelatedProducts, updateProduct, deleteProduct, uploadProductImages, deleteProductImage, adjustVariantStock };

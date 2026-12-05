@@ -8,6 +8,7 @@ const {
   getProductBySlug,
   getRelatedProducts,
   updateProduct,
+  adjustVariantStock,
   deleteProduct,
   uploadProductImages,
   deleteProductImage,
@@ -20,6 +21,7 @@ router.get("/:slug/related", getRelatedProducts);
 router.get("/:slug", getProductBySlug);
 router.post("/", protect, adminOnly, createProduct);
 router.put("/:id", protect, adminOnly, updateProduct);
+router.patch('/:id/variants/:variantId/stock', protect, adminOnly, adjustVariantStock);
 router.delete("/:id", protect, adminOnly, deleteProduct);
 
 router.post("/:id/images", protect, adminOnly, (req, res, next) => {

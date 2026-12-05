@@ -24,7 +24,7 @@ export const PRODUCTS = [
         save: null,
         category: 'Masala, Oil & More',
         tag: null,
-        tagColor: '#E8A020',
+        tagColor: 'var(--color-brand-accent)',
         img: mustardOilImage,
         images: [earthMitraGhee, mustardOilImage, mustardOilPackImage, mustardOilLifestyleImage],
         description: 'Pure cold-pressed mustard oil, rich in taste, tested for 250+ pesticides. No chemical fumigation.',
@@ -58,7 +58,7 @@ export const PRODUCTS = [
         save: 18,
         category: 'Atta, Rice & Dal',
         tag: 'NO CHEMICAL FUMIGATION',
-        tagColor: '#2D7A3A',
+        tagColor: 'var(--color-brand-green)',
         img: 'https://images.unsplash.com/photo-1612869538502-b5baa439abd7?w=500&h=500&fit=crop&auto=format',
         description: 'Unpolished, rich in protein, tested for 250+ pesticides. 100% organic arhar dal.',
         weight: '500 g',
@@ -258,8 +258,8 @@ export const COLLECTIONS = [
         description: 'Staple grains, pulses, and flours — the foundation of every Indian kitchen.',
         productCount: 24,
         img: 'https://images.unsplash.com/photo-1704916029292-ec7b5976204c?w=700&h=480&fit=crop&auto=format',
-        color: '#FFF8E7',
-        accent: '#C8952A',
+        color: 'var(--color-brand-light)',
+        accent: 'var(--color-brand-accent)',
     },
     {
         id: 2,
@@ -268,8 +268,8 @@ export const COLLECTIONS = [
         description: 'Pure cold-pressed oils, aromatic spices, and natural condiments.',
         productCount: 18,
         img: 'https://images.unsplash.com/photo-1701188543419-f2e932565056?w=700&h=480&fit=crop&auto=format',
-        color: '#F0F7F0',
-        accent: '#2D5A2E',
+        color: 'var(--color-brand-light)',
+        accent: 'var(--color-brand-green)',
     },
     {
         id: 3,
@@ -278,8 +278,8 @@ export const COLLECTIONS = [
         description: 'Herbal teas, organic coffee, and nutritious healthy snacking options.',
         productCount: 15,
         img: 'https://images.unsplash.com/photo-1578129377420-4795675e892e?w=700&h=480&fit=crop&auto=format',
-        color: '#F7F0FF',
-        accent: '#5B2D8A',
+        color: 'var(--color-brand-light)',
+        accent: 'var(--color-brand-charcoal)',
     },
     {
         id: 4,
@@ -288,8 +288,8 @@ export const COLLECTIONS = [
         description: 'Curated value bundles — save more when you shop smarter.',
         productCount: 12,
         img: 'https://images.unsplash.com/photo-1612869538502-b5baa439abd7?w=700&h=480&fit=crop&auto=format',
-        color: '#FFF0F0',
-        accent: '#C0392B',
+        color: 'var(--color-brand-light)',
+        accent: 'var(--color-brand-green)',
     },
     {
         id: 5,
@@ -298,8 +298,8 @@ export const COLLECTIONS = [
         description: 'Satvik and pure ingredients for your Shravan fasting rituals.',
         productCount: 10,
         img: 'https://images.unsplash.com/photo-1635952346904-95f2ccfcd029?w=700&h=480&fit=crop&auto=format',
-        color: '#FFF8F0',
-        accent: '#E8702A',
+        color: 'var(--color-brand-light)',
+        accent: 'var(--color-brand-accent)',
     },
     {
         id: 6,
@@ -308,8 +308,8 @@ export const COLLECTIONS = [
         description: 'Festive ingredients for Ganesh Chaturthi celebrations at home.',
         productCount: 8,
         img: 'https://images.unsplash.com/photo-1610725664285-7c57e6eeac3f?w=700&h=480&fit=crop&auto=format',
-        color: '#FFFAF0',
-        accent: '#D4A017',
+        color: 'var(--color-brand-surface)',
+        accent: 'var(--color-brand-green)',
     },
 ];
 /* ─── Trusted By Millions — community/reel style strip ────── */
@@ -426,9 +426,9 @@ export function getFaqs(product) {
 }
 export function getReviews(product) {
     return [
-        { id: 1, name: 'Deepak Chauhan', initial: 'D', color: '#C8952A', rating: 4, date: 'Aug 20, 2026', title: 'Simple and dependable for everyday use', body: `We tried ${product.name} first based on a friend's recommendation. The clean packaging made it easy to get a consistent result. It does the job nicely for everyday use and feels dependable.`, likes: 4, dislikes: 0 },
-        { id: 2, name: 'Pooja Ghosh', initial: 'P', color: '#2D5A2E', rating: 5, date: 'Aug 16, 2026', title: 'A handy choice for festive cooking', body: `I found the quality consistent and the taste noticeably better than regular store-bought alternatives. Packaging feels premium and the product stayed fresh. Will reorder.`, likes: 6, dislikes: 0 },
-        { id: 3, name: 'Raj Nair', initial: 'R', color: '#5B2D8A', rating: 4, date: 'Aug 16, 2026', title: 'Good quality, reliable delivery', body: `Have been using this for a couple of months now. Quality feels consistent batch to batch and delivery has always been on time. Happy with the purchase.`, likes: 2, dislikes: 0 },
+        { id: 1, name: 'Deepak Chauhan', initial: 'D', color: 'var(--color-brand-accent)', rating: 4, date: 'Aug 20, 2026', title: 'Simple and dependable for everyday use', body: `We tried ${product.name} first based on a friend's recommendation. The clean packaging made it easy to get a consistent result. It does the job nicely for everyday use and feels dependable.`, likes: 4, dislikes: 0 },
+        { id: 2, name: 'Pooja Ghosh', initial: 'P', color: 'var(--color-brand-green)', rating: 5, date: 'Aug 16, 2026', title: 'A handy choice for festive cooking', body: `I found the quality consistent and the taste noticeably better than regular store-bought alternatives. Packaging feels premium and the product stayed fresh. Will reorder.`, likes: 6, dislikes: 0 },
+        { id: 3, name: 'Raj Nair', initial: 'R', color: 'var(--color-brand-charcoal)', rating: 4, date: 'Aug 16, 2026', title: 'Good quality, reliable delivery', body: `Have been using this for a couple of months now. Quality feels consistent batch to batch and delivery has always been on time. Happy with the purchase.`, likes: 2, dislikes: 0 },
     ];
 }
 export const NAV_LINKS = [

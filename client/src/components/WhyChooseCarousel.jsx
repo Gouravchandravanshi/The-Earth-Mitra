@@ -45,17 +45,17 @@ function WhyIcon({ id }) {
     if (id === 'non-gmo') {
         return (
             <svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true">
-                <g strokeWidth="2" strokeMiterlimit="10" strokeLinejoin="round" stroke="#424242" fill="none">
+                <g strokeWidth="2" strokeMiterlimit="10" strokeLinejoin="round" stroke="var(--color-brand-charcoal)" fill="none">
                     <circle r="27" cy="32" cx="32" />
                     <path d="m12.908 12.908 38.184 38.184" />
                     <path d="m47.593 47.592c-.065.159-.138.315-.218.469-.945 1.807-2.814 2.939-4.852 2.939h-21.046c-2.037 0-3.906-1.132-4.851-2.938-.945-1.807-.813-3.989.347-5.666l10.757-14.666" />
                     <path d="m29 25v-7l-2.706-2.711c-.384-.383-.497-.96-.29-1.461s.696-.828 1.239-.828h9.515c.542 0 1.029.327 1.237.828.207.501.095 1.078-.29 1.461l-2.705 2.711v8l12.027 16.396c.358.518.619 1.084.779 1.673" />
                     <circle r="3" cy="44" cx="26" />
                 </g>
-                <circle r="2" fill="#424242" cy="46" cx="39" />
-                <circle r="1.5" fill="#424242" cy="42" cx="34" />
-                <path strokeWidth="2" strokeMiterlimit="10" strokeLinejoin="round" stroke="#424242" fill="none" d="m40 37h3" />
-                <path strokeWidth="2" strokeMiterlimit="10" strokeLinejoin="round" stroke="#424242" fill="none" d="m21 37h16" />
+                <circle r="2" fill="var(--color-brand-charcoal)" cy="46" cx="39" />
+                <circle r="1.5" fill="var(--color-brand-charcoal)" cy="42" cx="34" />
+                <path strokeWidth="2" strokeMiterlimit="10" strokeLinejoin="round" stroke="var(--color-brand-charcoal)" fill="none" d="m40 37h3" />
+                <path strokeWidth="2" strokeMiterlimit="10" strokeLinejoin="round" stroke="var(--color-brand-charcoal)" fill="none" d="m21 37h16" />
             </svg>
         );
     }
@@ -109,7 +109,7 @@ export default function WhyChooseCarousel() {
             ref={carouselRef}
             className="flex snap-x snap-mandatory overflow-x-auto scrollbar-hide scroll-smooth py-4"
             role="group"
-            aria-label="Why choose Organic Tattva"
+            aria-label="Why choose Earth Mitra Farmers"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onFocusCapture={() => setPaused(true)}
@@ -123,7 +123,7 @@ export default function WhyChooseCarousel() {
                     key={item.id}
                     ref={element => { itemRefs.current[index] = element; }}
                     type="button"
-                    className="group flex w-1/2 flex-none snap-center flex-col items-center gap-3 px-3 text-[#593B2A] sm:w-1/3 lg:w-1/5"
+                    className="group flex w-1/2 flex-none snap-center flex-col items-center gap-3 px-3 text-brand-charcoal sm:w-1/3 lg:w-1/5 hover:text-brand-green focus-visible:text-brand-green"
                     aria-label={item.label}
                     aria-pressed={activeIndex === index}
                     onClick={() => setActiveIndex(index)}

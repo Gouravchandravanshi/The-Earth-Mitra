@@ -19,6 +19,10 @@ const checkoutSessionSchema = new mongoose.Schema({
   items: [{
     product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
     name: { type: String, required: true },
+    variantId: { type: mongoose.Schema.Types.ObjectId, default: null },
+    variantName: { type: String, default: '' },
+    variantStock: { type: Boolean, default: false },
+    sku: String,
     image: { type: String, default: "" },
     price: { type: Number, required: true, min: 0 },
     qty: { type: Number, required: true, min: 1 },

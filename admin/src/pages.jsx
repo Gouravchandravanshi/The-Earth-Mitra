@@ -1,3 +1,4 @@
+import BrandLogo from './BrandLogo.jsx'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, NavLink, Navigate } from 'react-router-dom'
 import { Plus, Leaf, ShieldCheck, Mail, Lock, Check, CalendarDays, ChevronDown, IndianRupee, ShoppingBag, Users, ReceiptIndianRupee, PackageCheck, RotateCcw, MessageSquare } from 'lucide-react'
@@ -16,7 +17,7 @@ export function Login() {
     <div className="flex min-h-screen bg-bg">
       <div className="relative hidden w-[650px] shrink-0 flex-col justify-between overflow-hidden bg-forest-600 p-16 lg:flex">
         <div className="pointer-events-none absolute inset-0 opacity-[0.14]">{leaves.map(([x, y, r, z], i) => <Leaf key={i} size={130} strokeWidth={0.5} color="#fff" className="absolute" style={{ left: x + (z - 130) / 2, top: y + (z - 130) / 2, transform: `rotate(${r}deg)` }} />)}</div>
-        <div className="relative flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-white"><Leaf size={24} color="#1e6e53" /></span><span className="text-[22px] font-bold text-white">Earth Mitra Admin</span></div>
+        <div className="relative flex items-center gap-3"><BrandLogo className="w-24" /><span className="text-[22px] font-bold text-white">Earth Mitra Admin</span></div>
         <div className="relative flex w-[500px] flex-col gap-5"><h2 className="text-[44px] font-semibold leading-[1.12] text-white">Good products. Better business. One calm workspace.</h2>
           <p className="leading-[1.6] text-[#e6f2ed]">Manage every organic order, product and customer with the care your sustainable store deserves.</p>
           <p className="flex items-center gap-[9px] text-[13px] text-white"><ShieldCheck size={18} />Secure admin access · GST-ready · Made for India</p></div>
@@ -24,7 +25,7 @@ export function Login() {
       </div>
       <div className="grid flex-1 place-items-center p-6">
         <div className="flex w-full max-w-[460px] flex-col gap-6 rounded-xl border border-line bg-white p-9 shadow-[0_6px_10px_rgba(61,42,23,0.05)]">
-          <div className="flex flex-col gap-2"><h1 className="text-[28px] font-semibold text-ink">Welcome back</h1><p className="text-sm text-mute">Sign in to your Earth Mitra Admin account.</p></div>
+          <BrandLogo className="w-24 lg:hidden" /><div className="flex flex-col gap-2"><h1 className="text-[28px] font-semibold text-ink">Welcome back</h1><p className="text-sm text-mute">Sign in to your Earth Mitra Admin account.</p></div>
           <form className="flex flex-col gap-4" onSubmit={async e => {
             e.preventDefault(); setErr('')
             try {
@@ -138,9 +139,14 @@ export function ListPage({ c }) {
         await send({ url: `/reviews/${selected._id}/visibility`, method: 'PUT', body: { isApproved: form.get('status') === 'Published' } }).unwrap()
       } else if (c.api?.type === 'inventory' && selected?._id) {
         const change = Number(form.get('change'))
-        const stock = Number(selected.stock) + change
+        const variantId = form.get('variantId')
+        const variant = selected.variants?.find(item => item._id === variantId)
+        const stock = Number(variant?.stock ?? selected.stock) + change
         if (!Number.isInteger(change) || stock < 0) throw new Error('Stock change must be a whole number and cannot reduce stock below zero.')
-        await send({ url: `/products/${selected._id}`, method: 'PUT', body: { stock } }).unwrap()
+        if (selected.variants?.length) {
+          if (!variant) throw new Error('Choose the variant to adjust.')
+          await send({ url: `/products/${selected._id}/variants/${variantId}/stock`, method: 'PATCH', body: { change } }).unwrap()
+        } else await send({ url: `/products/${selected._id}`, method: 'PUT', body: { stock } }).unwrap()
       }
       setOpen(false); setSelected(null); refetch()
     } catch (err) { setMessage(err?.data?.message || err.message || 'Could not save these changes.') }
@@ -152,7 +158,7 @@ export function ListPage({ c }) {
     {c.charts && <Charts />}{error && <p role="alert" className="mb-3 text-sm text-red-700">Could not load records. Check your admin session and server.</p>}
     <Card className={c.charts ? 'mt-5' : ''}>{isLoading ? <Loading label="Loading records…" /> : <>{isFetching && <Loading label="Refreshing records…" />}<Table cols={c.cols} rows={rows} onRow={c.rowTo || c.panel ? onRow : null} />{rows.length === 0 && !isFetching && <p className="p-5 text-sm text-mute">No records found.</p>}</>}</Card>
     {c.panel && <Modal open={open} onClose={() => { setOpen(false); setSelected(null) }} title={selected && c.key === 'reviews' ? 'Moderate review' : c.panel.title} side={c.panel.side}>
-      <form onSubmit={savePanel}><Fields fs={c.panel.fields.map(field => field.n === 'status' ? { ...field, d: selected?.isApproved === false ? 'Hidden' : 'Published' } : field)} />{message && <p role="alert" className="mt-3 text-sm text-red-700">{message}</p>}<div className="mt-5 flex justify-end gap-2"><Btn type="button" v="ghost" onClick={() => setOpen(false)}>Cancel</Btn><Btn type="submit" disabled={saving}>{saving ? 'Saving…' : c.panel.cta}</Btn></div></form></Modal>}
+      <form onSubmit={savePanel}>{c.api?.type === 'inventory' && selected?.variants?.length > 0 && <label className="mb-4 block text-sm font-medium text-ink">Variant<select aria-label="Variant" name="variantId" required defaultValue="" className="mt-2 w-full rounded-lg border border-line bg-card px-3 py-2"><option value="" disabled>Select a size</option>{selected.variants.map(variant => <option key={variant._id} value={variant._id}>{variant.name} ({variant.stock ?? 'Not set'} in stock)</option>)}</select></label>}<Fields fs={c.panel.fields.map(field => field.n === 'status' ? { ...field, d: selected?.isApproved === false ? 'Hidden' : 'Published' } : field)} />{message && <p role="alert" className="mt-3 text-sm text-red-700">{message}</p>}<div className="mt-5 flex justify-end gap-2"><Btn type="button" v="ghost" onClick={() => setOpen(false)}>Cancel</Btn><Btn type="submit" disabled={saving}>{saving ? 'Saving…' : c.panel.cta}</Btn></div></form></Modal>}
   </>
 }
 

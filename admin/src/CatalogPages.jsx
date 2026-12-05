@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Plus, Pencil, Trash2, ImagePlus, LoaderCircle } from 'lucide-react'
 import { Btn, Card, Head, Loading, Modal } from './ui.jsx'
 import { useListQuery, useSendMutation } from './store.js'
+import VariantEditor, { prepareVariants, serializeVariants } from './VariantEditor.jsx'
 
 const config = {
   products: { title: 'Products', path: '/products/admin?page=1&limit=100', key: 'products', singular: 'product' },
@@ -33,6 +34,7 @@ function RecordForm({ kind, initial, products, categories, onSave, busy, message
   const [form, setForm] = useState(() => {
     const value = { ...blank(kind), ...(initial || {}) }
     if (kind === 'products') {
+      value.variants = prepareVariants(initial)
       value.packContains = (initial?.packContains || []).join(', ')
       value.suitableUses = (initial?.suitableUses || []).join(', ')
       value.certifications = (initial?.certifications || []).join(', ')
@@ -60,16 +62,19 @@ function RecordForm({ kind, initial, products, categories, onSave, busy, message
       <Input label="Product name" name="name" value={form.name} onChange={change} required />
       <Input label="Description" name="description" value={form.description} onChange={change} type="textarea" required />
       <div className="grid grid-cols-2 gap-3">
-        <label className="block"><span className="mb-1.5 block text-xs font-semibold text-ink">Category</span><select className="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink" name="category" value={form.category?._id || form.category || ''} onChange={change} required><option value="">Select category</option>{categories.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}</select></label>
+        <label className="block"><span className="mb-1.5 block text-xs font-semibold text-ink">Category</span><select className="w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink" aria-label="Category" name="category" value={form.category?._id || form.category || ''} onChange={change} required><option value="">Select category</option>{categories.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}</select></label>
         <Input label="SKU" name="sku" value={form.sku} onChange={change} />
+        {!form.variants.length && <>
         <Input label="Stock" name="stock" value={form.stock} onChange={change} type="number" min="0" required />
         <Input label="MRP (₹)" name="mrp" value={form.mrp} onChange={change} type="number" min="0" step="0.01" required />
         <Input label="Overall price (₹)" name="price" value={form.price} onChange={change} type="number" min="0" step="0.01" required />
         <Input label="Discounted price (₹)" name="discountPrice" value={form.discountPrice} onChange={change} type="number" min="0" step="0.01" />
+        </>}
         <Input label="Origin" name="origin" value={form.origin} onChange={change} />
         <Input label="Certifications (comma separated)" name="certifications" value={Array.isArray(form.certifications) ? form.certifications.join(', ') : form.certifications} onChange={change} />
         <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="eco_certified" checked={Boolean(form.eco_certified)} onChange={change} className="accent-[#1e6e53]" />Eco certified</label>
       </div>
+      <VariantEditor variants={form.variants} onChange={variants => setForm(current => ({ ...current, variants }))} />
       <div className="space-y-3 rounded-lg border border-line p-4">
         <h3 className="text-sm font-semibold text-ink">Product details</h3>
         <p className="text-xs text-mute">Packed measurements are required for courier availability before checkout. Include packaging.</p>
@@ -113,7 +118,7 @@ function RecordForm({ kind, initial, products, categories, onSave, busy, message
       <Input label="Article content" name="content" value={form.content} onChange={change} type="textarea" required />
       <Input label="Upload cover image" name="coverImageFile" type="file" accept="image/*" onChange={file('coverImage')} />
       {(previews.coverImage || form.coverImage) && <img src={previews.coverImage || form.coverImage} className="h-32 w-full rounded-lg object-cover" alt="Cover image preview" />}
-      <div className="grid grid-cols-2 gap-3"><Input label="Category" name="category" value={form.category} onChange={change} /><Input label="Author" name="author" value={form.author} onChange={change} /><Input label="Read time (minutes)" name="readTime" value={form.readTime} onChange={change} type="number" min="1" max="240" /><Input label="Tags (comma separated)" name="tags" value={Array.isArray(form.tags) ? form.tags.join(', ') : form.tags} onChange={change} /></div>
+      <div className="grid grid-cols-2 gap-3"><Input label="Category" aria-label="Category" name="category" value={form.category} onChange={change} /><Input label="Author" name="author" value={form.author} onChange={change} /><Input label="Read time (minutes)" name="readTime" value={form.readTime} onChange={change} type="number" min="1" max="240" /><Input label="Tags (comma separated)" name="tags" value={Array.isArray(form.tags) ? form.tags.join(', ') : form.tags} onChange={change} /></div>
       <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="isPublished" checked={Boolean(form.isPublished)} onChange={change} className="accent-[#1e6e53]" />Published</label>
     </>}
     {kind === 'banners' && <>
@@ -129,7 +134,7 @@ function RecordForm({ kind, initial, products, categories, onSave, busy, message
   </form>
 }
 
-export function ManagedCatalog({ kind }) {
+export function ManagedCatalog({ kind, createPage = false }) {
   const cfg = config[kind], navigate = useNavigate()
   const { data, isLoading, isFetching, error, refetch } = useListQuery(cfg.path)
   const { data: categoryData, isLoading: categoriesLoading } = useListQuery('/categories', { skip: kind !== 'products' })
@@ -139,7 +144,7 @@ export function ManagedCatalog({ kind }) {
   const categories = Array.isArray(categoryData) ? categoryData : categoryData?.categories || []
   const [send, { isLoading: busy }] = useSendMutation()
   const [selected, setSelected] = useState(null), [open, setOpen] = useState(false), [message, setMessage] = useState('')
-  const isCreate = selected === 'new'
+  const isCreate = createPage || selected === 'new'
   const formRecord = selected && selected !== 'new' ? selected : null
   const openNew = () => { setSelected('new'); setMessage(''); setOpen(true) }
   const openEdit = record => { setSelected(record); setMessage(''); setOpen(true) }
@@ -148,12 +153,14 @@ export function ManagedCatalog({ kind }) {
     try {
       let body
       if (kind === 'products') {
+        const variants = serializeVariants(value.variants || [])
+        const pricing = variants[0] || value
         const list = value => (Array.isArray(value) ? value : String(value || '').split(',')).map(item => String(item).trim()).filter(Boolean)
         const faqs = value.faqs.filter(faq => faq.question.trim() || faq.answer.trim())
         if (faqs.some(faq => !faq.question.trim() || !faq.answer.trim())) throw new Error('Complete both the question and answer for each FAQ.')
         body = {
           name: value.name.trim(), description: value.description.trim(), category: value.category?._id || value.category,
-          sku: value.sku.trim() || undefined, mrp: Number(value.mrp), price: Number(value.price), discountPrice: Number(value.discountPrice || 0), stock: Number(value.stock || 0),
+          sku: value.sku?.trim() || undefined, variants, mrp: Number(pricing.mrp), price: Number(pricing.price), discountPrice: Number(pricing.discountPrice || 0), stock: variants.length ? variants.reduce((sum, variant) => sum + variant.stock, 0) : Number(value.stock || 0),
           origin: value.origin.trim(), eco_certified: Boolean(value.eco_certified),
           packContains: list(value.packContains), suitableUses: list(value.suitableUses), certifications: list(value.certifications), faqs,
           ...(Object.values(value.shippingParcel || {}).some(v => v !== '' && v != null) ? { shippingParcel: Object.fromEntries(['weightKg', 'lengthCm', 'breadthCm', 'heightCm'].map(key => [key, Number(value.shippingParcel?.[key])])) } : {}),
@@ -186,6 +193,7 @@ export function ManagedCatalog({ kind }) {
         await send({ url: `/products/${result._id}/images`, body: fd }).unwrap()
       }
       setOpen(false); setSelected(null); refetch()
+      if (createPage) navigate('/products')
     } catch (err) { setMessage(err?.data?.message || err.message || 'Unable to save this record.') }
   }
   const remove = async record => {
@@ -194,6 +202,7 @@ export function ManagedCatalog({ kind }) {
     catch (err) { window.alert(err?.data?.message || `Could not delete ${cfg.singular}.`) }
   }
   const columns = useMemo(() => records.map(record => ({ record, image: kind === 'products' ? (record.gallery?.[0]?.url || record.images?.[0]?.url) : kind === 'collections' ? record.image : ['blogs', 'recipes'].includes(kind) ? record.coverImage : record.desktopImage })), [records, kind])
+  if (createPage) return <><Head title="Add product" sub="Create a product with its images, sizes and prices." /><Card className="p-4 sm:p-6">{categoriesLoading ? <Loading label="Loading categories..." /> : <RecordForm kind="products" products={products} categories={categories} onSave={save} busy={busy} message={message} onCancel={() => navigate('/products')} />}</Card></>
   return <>
     <Head title={cfg.title} sub={`Manage ${cfg.title.toLowerCase()} from the API.`}><Btn onClick={kind === 'products' ? () => navigate('/products/new') : openNew}><Plus size={16} />Add {cfg.singular}</Btn></Head>
     {(isLoading || isFetching) && <div className="flex items-center gap-2 py-4 text-sm text-mute"><LoaderCircle size={16} className="animate-spin" />{isLoading ? 'Loading ' + cfg.title.toLowerCase() + '…' : 'Refreshing ' + cfg.title.toLowerCase() + '…'}</div>}

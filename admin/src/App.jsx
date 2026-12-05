@@ -29,13 +29,14 @@ export default function App() {
       <Route element={<AdminGate />}>
        <Route element={<Layout />}>
         <Route index element={<LiveDashboard />} />
+        <Route path="products/new" element={<ManagedCatalog key="new-product" kind="products" createPage />} />
         <Route path="products" element={<ManagedCatalog kind="products" />} />
         <Route path="collections" element={<ManagedCatalog kind="collections" />} />
         <Route path="blogs" element={<ManagedCatalog kind="blogs" />} />
         <Route path="recipes" element={<ManagedCatalog kind="recipes" />} />
         <Route path="banners" element={<ManagedCatalog kind="banners" />} />
         {Object.entries(lists).filter(([p]) => !['products', 'collections', 'banners'].includes(p)).map(([p, c]) => <Route key={p} path={p} element={<ListPage c={c} />} />)}
-        {Object.entries(forms).map(([p, c]) => <Route key={p} path={p} element={<FormPage c={c} />} />)}
+        {Object.entries(forms).filter(([p]) => p !== 'products/new').map(([p, c]) => <Route key={p} path={p} element={<FormPage c={c} />} />)}
         <Route path="orders/:id" element={<OrderDetail />} />
         <Route path="billing" element={<BillingPage />} />
         <Route path="settings/shipping" element={<ShippingSettingsPage />} />

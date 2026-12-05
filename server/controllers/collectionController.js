@@ -33,7 +33,7 @@ const publicList = async (_req, res) => {
 
 const publicDetail = async (req, res) => {
   try {
-    const collection = await Collection.findOne({ slug: req.params.slug, isActive: true }).populate("products", "name slug sku description mrp price discountPrice stock images category avgRating numReviews").lean();
+    const collection = await Collection.findOne({ slug: req.params.slug, isActive: true }).populate("products", "name slug sku description mrp price discountPrice stock variants images category avgRating numReviews").lean();
     if (!collection) return res.status(404).json({ message: "Collection not found" });
     return res.json(collection);
   } catch { return res.status(500).json({ message: "Unable to retrieve collection" }); }

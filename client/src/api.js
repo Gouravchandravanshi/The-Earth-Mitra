@@ -1,3 +1,5 @@
+import { defaultVariant, withVariant } from './utils/productVariants';
+
 // Keep frontend and API on the same hostname in local development. Cookies are
 // host-scoped, so hard-coding `localhost` breaks sessions when the app is opened
 // through `127.0.0.1` (or another local hostname).
@@ -26,12 +28,14 @@ export function toDisplayProduct(product) {
   const image = imageList.find((item) => item?.url)?.url || "";
   const price = hasDiscount ? discountPrice : overallPrice;
   const originalPrice = mrp > price ? mrp : null;
-  return {
+  const displayProduct = {
     ...product,
     id: product._id,
     img: image,
     mrp,
     listPrice: overallPrice,
+    baseStock: product.stock,
+    baseMrp: mrp,
     price,
     originalPrice,
     save: originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : null,
@@ -40,6 +44,7 @@ export function toDisplayProduct(product) {
     category: typeof product.category === "object" ? product.category?.name || "" : "",
     weight: product.variants?.[0]?.name || product.variants?.[0]?.attributes?.find((attribute) => /weight/i.test(attribute.name))?.value || "",
   };
+  return withVariant(displayProduct, defaultVariant(displayProduct));
 }
 
 export function getCollections() {

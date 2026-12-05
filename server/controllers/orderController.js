@@ -8,6 +8,7 @@ const CheckoutSession = require("../models/CheckoutSession");
 const { sendOrderConfirmationEmail } = require("../utils/orderConfirmationEmail");
 const razorpay = require("../config/razorpay");
 const { checkCheckoutDelivery, packedCart } = require('../services/shippingSettings');
+const { resolveVariant, inventoryUpdate } = require('../services/productVariants');
 
 const SHIPPING_THRESHOLD = 599;
 const STANDARD_SHIPPING_FEE = 49;
@@ -56,23 +57,36 @@ const createGuestRazorpayOrder = async (req, res) => {
 
     const quantities = new Map();
     for (const line of items) {
-      const productId = String(line?.productId || "");
+      const productId = String(line?.productId || '');
+      const variantId = line?.variantId ? String(line.variantId) : null;
       const qty = Number(line?.qty);
-      if (!mongoose.isValidObjectId(productId) || !Number.isInteger(qty) || qty < 1 || qty > 100) {
-        return res.status(400).json({ message: "One or more cart items are invalid. Refresh your cart and try again." });
+      if (!mongoose.isValidObjectId(productId) || (variantId && !mongoose.isValidObjectId(variantId)) || !Number.isInteger(qty) || qty < 1 || qty > 100) {
+        return res.status(400).json({ message: 'One or more cart items are invalid. Refresh your cart and try again.' });
       }
-      quantities.set(productId, (quantities.get(productId) || 0) + qty);
+      const key = `${productId}:${variantId || ''}`;
+      quantities.set(key, { productId, variantId, qty: (quantities.get(key)?.qty || 0) + qty });
     }
-    if ([...quantities.values()].some((qty) => qty > 100)) return res.status(400).json({ message: "A product quantity cannot exceed 100" });
-    const products = await Product.find({ _id: { $in: [...quantities.keys()] } }).select("name price discountPrice stock images gallery shippingParcel");
-    if (products.length !== quantities.size) return res.status(400).json({ message: "A product in your cart is no longer available" });
-    const productById = new Map(products.map((product) => [product._id.toString(), product]));
-    const orderItems = [...quantities].map(([id, qty]) => {
-      const product = productById.get(id);
-      if (product.stock < qty) throw Object.assign(new Error(`${product.name} has only ${product.stock} left in stock`), { status: 409 });
-      const price = product.discountPrice > 0 && product.discountPrice < product.price ? product.discountPrice : product.price;
+    const lines = [...quantities.values()];
+    if (lines.some(line => line.qty > 100)) return res.status(400).json({ message: 'A variant quantity cannot exceed 100' });
+    const productIds = [...new Set(lines.map(line => line.productId))];
+    const products = await Product.find({ _id: { $in: productIds } }).select('name sku price discountPrice stock variants images gallery shippingParcel');
+    if (products.length !== productIds.length) return res.status(400).json({ message: 'A product in your cart is no longer available' });
+    const productById = new Map(products.map(product => [String(product._id), product]));
+    const sharedStock = new Map();
+    const shippingItems = [];
+    const orderItems = lines.map(({ productId, variantId, qty }) => {
+      const product = productById.get(productId);
+      const offer = resolveVariant(product, variantId);
+      const name = offer.variant ? `${product.name} - ${offer.variant.name}` : product.name;
+      if (offer.stock < qty) throw Object.assign(new Error(`${name} has only ${offer.stock} left in stock`), { status: 409 });
+      if (!offer.variantStock) {
+        const total = (sharedStock.get(productId) || 0) + qty;
+        if (total > offer.stock) throw Object.assign(new Error(`${product.name} has only ${offer.stock} left in stock`), { status: 409 });
+        sharedStock.set(productId, total);
+      }
       const images = product.gallery?.length ? product.gallery : product.images;
-      return { product: product._id, name: product.name, image: images?.[0]?.url || "", price, qty };
+      shippingItems.push({ product: { name, price: offer.price, shippingParcel: offer.shippingParcel }, qty });
+      return { product: product._id, variantId, variantName: offer.variant?.name || '', variantStock: offer.variantStock, sku: offer.sku, name, image: images?.[0]?.url || '', price: offer.price, qty };
     });
     const subtotal = Math.round(orderItems.reduce((sum, item) => sum + item.price * item.qty, 0) * 100) / 100;
     const shippingFee = subtotal >= SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
@@ -91,7 +105,6 @@ const createGuestRazorpayOrder = async (req, res) => {
     if (totalAmount < 1) return res.status(400).json({ message: "The order total must be at least ₹1" });
 
     const customerName = `${shipTo.firstName} ${shipTo.lastName}`.trim();
-    const shippingItems = [...quantities].map(([id, qty]) => ({ product: productById.get(id), qty }));
     let parcel;
     if (process.env.SHIPROCKET_CHECKOUT_CHECK_ENABLED?.trim().toLowerCase() === 'false') {
       // Temporary checkout bypass: retain known measurements without requiring
@@ -176,7 +189,7 @@ const verifyGuestPayment = async (req, res) => {
     const decremented = [];
     try {
       for (const item of claimed.items) {
-        const result = await Product.updateOne({ _id: item.product, stock: { $gte: item.qty } }, { $inc: { stock: -item.qty } });
+        const result = await Product.updateOne(...inventoryUpdate(item));
         if (!result.modifiedCount) throw new Error(`${item.name} is no longer available in the requested quantity`);
         decremented.push(item);
       }
@@ -206,7 +219,7 @@ const verifyGuestPayment = async (req, res) => {
       await sendOrderConfirmationEmail(order._id);
       return res.status(201).json({ message: "Order placed successfully", order });
     } catch (error) {
-      for (const item of decremented) await Product.updateOne({ _id: item.product }, { $inc: { stock: item.qty } });
+      for (const item of decremented) await Product.updateOne(...inventoryUpdate(item, true));
       try {
         await razorpay.payments.refund(paymentId, { amount: payment.amount });
         await CheckoutSession.updateOne({ _id: claimed._id }, { $set: { status: "refunded" } });
@@ -227,7 +240,7 @@ const createRazorpayOrder = async (req, res) => {
     if (!cart?.items?.length) return res.status(400).json({ message: "Cart is empty" });
     req.body = {
       ...(req.body || {}), email: req.user.email,
-      items: cart.items.map(item => ({ productId: String(item.product?._id || item.product), qty: item.qty })),
+      items: cart.items.map(item => ({ productId: String(item.product?._id || item.product), variantId: item.variantId, qty: item.qty })),
     };
     return createGuestRazorpayOrder(req, res);
   } catch { return res.status(500).json({ message: "Unable to start checkout. Please retry." }); }

@@ -6,6 +6,7 @@ const cartSchema = new mongoose.Schema(
     items: [
       {
         product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
+        variantId: { type: mongoose.Schema.Types.ObjectId, default: null },
         qty: { type: Number, default: 1 },
       },
     ],

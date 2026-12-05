@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import earthMitraLogo from '../assets/logo/IMG_0530.JPG.jpeg';
+import BrandLogo from './BrandLogo';
 const EXPLORE = [
     { label: 'Home', to: '/' },
     { label: 'Products', to: '/products' },
@@ -63,7 +63,7 @@ export default function Footer() {
             setEmail('');
         }
     }
-    return (<footer style={{ backgroundColor: '#2D3B2E' }} className="text-white">
+    return (<footer className="bg-brand-charcoal text-white border-t-4 border-brand-accent">
       {/* Top strip */}
       <div className="border-b border-white/10">
         <div className="max-w-[1680px] mx-auto px-5 lg:px-10 py-10">
@@ -71,12 +71,14 @@ export default function Footer() {
 
             {/* Brand column */}
             <div className="col-span-2 md:col-span-3 lg:col-span-1">
-              <img src={earthMitraLogo} alt="Earth Mitra Farmers" className="mb-4 h-16 w-16 object-contain" />
-              <p className="text-xs text-white/60 leading-relaxed mb-5">
+              <Link to="/" aria-label="Earth Mitra Farmers home" className="brand-logo-link mb-4 inline-flex">
+                <BrandLogo className="w-28" />
+              </Link>
+              <p className="text-xs text-white/75 leading-relaxed mb-5">
                 Traditional Indian foods, thoughtfully sourced from trusted farmers and brought from farms to kitchens.
               </p>
               <div className="flex gap-2">
-                {SOCIALS.map(s => (<a key={s.name} href="#" aria-label={s.name} className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white/60 hover:bg-white/15 hover:text-white hover:border-white/40 transition-all">
+                {SOCIALS.map(s => (<a key={s.name} href="#" aria-label={s.name} className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white/75 hover:bg-brand-green hover:text-white hover:border-brand-accent focus-visible:bg-brand-green focus-visible:text-white transition-all focus-visible:border-brand-accent">
                     {s.icon}
                   </a>))}
               </div>
@@ -84,39 +86,39 @@ export default function Footer() {
 
             {/* Explore */}
             <div>
-              <div className="text-sm font-semibold text-[#C8952A] mb-4 uppercase tracking-wider">Explore</div>
+              <div className="text-sm font-semibold text-brand-mint mb-4 uppercase tracking-wider">Explore</div>
               <ul className="space-y-2.5">
                 {EXPLORE.map(l => (<li key={l.label}>
-                    <Link to={l.to} className="text-xs text-white/60 hover:text-white transition-colors">{l.label}</Link>
+                    <Link to={l.to} className="text-xs text-white/75 hover:text-brand-mint focus-visible:text-brand-mint transition-colors">{l.label}</Link>
                   </li>))}
               </ul>
             </div>
 
             {/* Policies */}
             <div>
-              <div className="text-sm font-semibold text-[#C8952A] mb-4 uppercase tracking-wider">Policies</div>
+              <div className="text-sm font-semibold text-brand-mint mb-4 uppercase tracking-wider">Policies</div>
               <ul className="space-y-2.5">
                 {POLICIES.map(l => (<li key={l.label}>
-                    <Link to={l.to} className="text-xs text-white/60 hover:text-white transition-colors">{l.label}</Link>
+                    <Link to={l.to} className="text-xs text-white/75 hover:text-brand-mint focus-visible:text-brand-mint transition-colors">{l.label}</Link>
                   </li>))}
               </ul>
             </div>
 
             {/* Cities */}
             <div>
-              <div className="text-sm font-semibold text-[#C8952A] mb-4 uppercase tracking-wider">Delivery</div>
-              <p className="text-xs text-white/60 leading-relaxed">We deliver across most locations in India. Availability depends on courier serviceability for your address.</p>
+              <div className="text-sm font-semibold text-brand-mint mb-4 uppercase tracking-wider">Delivery</div>
+              <p className="text-xs text-white/75 leading-relaxed">We deliver across most locations in India. Availability depends on courier serviceability for your address.</p>
             </div>
 
             {/* Subscribe */}
             <div className="col-span-2 md:col-span-3 lg:col-span-1">
-              <div className="text-sm font-semibold text-[#C8952A] mb-4 uppercase tracking-wider">Subscribe</div>
-              <p className="text-xs text-white/60 leading-relaxed mb-4">
+              <div className="text-sm font-semibold text-brand-mint mb-4 uppercase tracking-wider">Subscribe</div>
+              <p className="text-xs text-white/75 leading-relaxed mb-4">
                 Get exclusive offers, recipes, and organic living tips straight to your inbox.
               </p>
-              {subbed ? (<p className="text-xs text-green-400 font-medium">✓ You're subscribed!</p>) : (<form onSubmit={handleSubscribe} className="flex gap-2">
-                  <input type="email" value={email} placeholder="Your email" onChange={e => setEmail(e.target.value)} className="flex-1 bg-white/10 border border-white/20 rounded-lg px-3 py-2.5 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#C8952A] transition-all"/>
-                  <button type="submit" className="bg-[#C8952A] hover:bg-[#b07e22] text-white rounded-lg px-3 py-2.5 transition-colors">
+              {subbed ? (<p className="text-xs text-brand-mint font-medium">✓ You're subscribed!</p>) : (<form onSubmit={handleSubscribe} className="flex gap-2">
+                  <input type="email" aria-label="Email for newsletter" value={email} placeholder="Your email" onChange={e => setEmail(e.target.value)} className="min-w-0 flex-1 bg-white/10 border border-white/20 rounded-lg px-3 py-2.5 text-xs text-white placeholder:text-white/75 outline-none focus:border-brand-mint transition-all"/>
+                  <button type="submit" aria-label="Subscribe to newsletter" className="shrink-0 bg-brand-green hover:bg-brand-green-dark text-white rounded-lg px-3 py-2.5 transition-colors focus-visible:bg-brand-green-dark">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                       <path d="M5 12h14M12 5l7 7-7 7"/>
                     </svg>
@@ -130,11 +132,11 @@ export default function Footer() {
       {/* Bottom bar */}
       <div className="max-w-[1680px] mx-auto px-5 lg:px-10 py-5">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-white/40">© 2026 The Earth Mitra Farmers. All rights reserved.</p>
+          <p className="text-xs text-white/60">© 2026 The Earth Mitra Farmers. All rights reserved.</p>
 
           {/* We Accept */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-white/40 mr-1">We Accept</span>
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
+            <span className="text-xs text-white/60 mr-1">We Accept</span>
             {PAYMENT_ICONS.map(p => (<span key={p.label} className="h-6 min-w-[36px] rounded flex items-center justify-center px-1" style={{ backgroundColor: p.bg, color: p.text, ...p.style }}>
                 {p.abbr}
               </span>))}

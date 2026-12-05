@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 const orderItemSchema = new mongoose.Schema({
   product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
   name: String,
+  variantId: { type: mongoose.Schema.Types.ObjectId, default: null },
+  variantName: { type: String, default: '' },
+  sku: String,
   image: String,
   price: Number,
   qty: { type: Number, required: true },

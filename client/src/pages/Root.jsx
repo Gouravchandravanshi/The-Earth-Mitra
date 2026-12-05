@@ -1,3 +1,4 @@
+import { cartItemKey } from '../utils/productVariants';
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import Navbar from '../components/Navbar';
@@ -16,16 +17,19 @@ export default function Root() {
         });
         return () => { active = false; };
     }, []);
-    function addToCart(product) {
+    function addToCart(product, quantity = 1) {
         setCartItems(prev => {
-            const existing = prev.find(i => i.id === product.id);
+            const key = cartItemKey(product);
+            const limit = Math.min(product.stock ?? 100, 100);
+            if (limit < 1) return prev;
+            const existing = prev.find(i => cartItemKey(i) === key);
             if (existing)
-                return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + 1 } : i);
-            return [...prev, { ...product, qty: 1 }];
+                return prev.map(i => cartItemKey(i) === key ? { ...i, qty: Math.min(limit, i.qty + quantity) } : i);
+            return [...prev, { ...product, cartKey: key, qty: Math.min(limit, quantity) }];
         });
     }
-    function removeFromCart(id) {
-        setCartItems(prev => prev.filter(i => i.id !== id));
+    function removeFromCart(key) {
+        setCartItems(prev => prev.filter(i => cartItemKey(i) !== key));
     }
     function clearCart() {
         setCartItems([]);

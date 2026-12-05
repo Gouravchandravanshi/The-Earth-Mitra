@@ -106,6 +106,13 @@ test("admin product listing requires authentication", async () => {
   assert.equal(response.status, 401);
 });
 
+test('variant inventory writes require authentication', async () => {
+  const response = await fetch(`${baseUrl}/api/products/507f1f77bcf86cd799439011/variants/507f1f77bcf86cd799439021/stock`, {
+    method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ change: 5 }),
+  });
+  assert.equal(response.status, 401);
+});
+
 test("invalid review pagination is rejected", async () => {
   const id = "507f1f77bcf86cd799439011";
   const response = await fetch(`${baseUrl}/api/products/${id}/reviews?page=0`);
