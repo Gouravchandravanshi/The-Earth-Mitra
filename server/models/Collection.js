@@ -7,6 +7,7 @@ const collectionSchema = new mongoose.Schema({
   image: { type: String, trim: true, default: "", validate: { validator: value => !value || /^https?:\/\//i.test(value), message: "Image must be an HTTP or HTTPS URL" } },
   products: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
   isActive: { type: Boolean, default: true },
+  showOnHomepage: { type: Boolean, default: false },
   sortOrder: { type: Number, min: 0, default: 0 },
 }, { timestamps: true });
 

@@ -1,4 +1,5 @@
 import { cartItemKey } from '../utils/productVariants';
+import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ChevronDown, ChevronLeft, ChevronRight, Menu, Search, X } from 'lucide-react';
@@ -153,7 +154,7 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
 
       {/* Main Nav */}
       <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-        <div className="relative w-full px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-3 h-16 sm:h-[88px] lg:h-auto lg:min-h-[88px] lg:py-3">
+        <div className="relative w-full px-3 sm:px-4 lg:px-6 flex items-center justify-between gap-3 h-16 sm:h-[72px] lg:h-auto lg:min-h-[72px] lg:py-1.5">
 
           <div className="absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2 lg:hidden">
             <button type="button" onClick={() => setMobileMenuOpen(open => !open)} aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} className="text-brand-charcoal hover:text-brand-green focus-visible:text-brand-green">
@@ -166,7 +167,7 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
 
           {/* Logo */}
           <Link to="/" aria-label="Earth Mitra Farmers home" className="brand-logo-link absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center flex-shrink-0 lg:static lg:translate-x-0 lg:translate-y-0">
-            <BrandLogo className="w-[64px] sm:w-[88px]" />
+            <BrandLogo className="w-[64px] sm:w-[72px]" />
           </Link>
 
           {/* Desktop Nav */}
@@ -284,11 +285,12 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
       </div>
 
       {/* WhatsApp */}
-      <a href="#" className="fixed bottom-6 left-4 z-40 flex items-center gap-2 bg-brand-green text-white text-sm font-semibold px-4 py-3 rounded-full shadow-lg hover:bg-brand-green-dark transition-colors focus-visible:bg-brand-green-dark">
-        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+      {/* Icon only; the "Order From WhatsApp" text slides out on hover / keyboard focus */}
+      <a href="#" aria-label="Order From WhatsApp" className="group fixed bottom-6 left-4 z-40 flex items-center bg-brand-green text-white text-sm font-semibold p-3 rounded-full shadow-lg hover:bg-brand-green-dark transition-colors focus-visible:bg-brand-green-dark">
+        <svg className="w-6 h-6 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
         </svg>
-        <span className="hidden sm:inline">Order From WhatsApp</span>
+        <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 ease-out group-hover:ml-2 group-hover:max-w-[200px] group-hover:pr-1 group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:max-w-[200px] group-focus-visible:pr-1 group-focus-visible:opacity-100 motion-reduce:transition-none">Order From WhatsApp</span>
       </a>
 
       {/* ADDED (new flow): ═══ LOGIN MODAL (phone number -> OTP verification) ═══ */}
@@ -411,7 +413,7 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
                 </div>
                 <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
                   {cartItems.map(item => (<div key={cartItemKey(item)} className="flex items-center gap-3">
-                      <img src={item.img} alt={item.name} className="w-14 h-14 object-cover rounded border border-gray-100"/>
+                      <img src={cloudinaryImage(item.img, IMAGE_SIZES.thumb)} alt={item.name} className="w-14 h-14 object-cover rounded border border-gray-100"/>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-brand-charcoal line-clamp-2">{item.name}</p>
                         {item.weight && <p className="text-xs text-gray-400">{item.weight}</p>}

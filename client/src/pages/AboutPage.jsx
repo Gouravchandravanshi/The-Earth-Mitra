@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
 import { useState } from 'react';
 import { UserRound } from 'lucide-react';
 import { TEAM } from '../data/team';
@@ -8,7 +9,7 @@ function TeamPortrait({ person }) {
   return (
     <div className="mx-auto flex h-36 w-36 items-center justify-center overflow-hidden rounded-full bg-brand-light ring-4 ring-white shadow-sm">
       {person.photo && failedPhoto !== person.photo ? (
-        <img src={person.photo} alt={person.name || person.role} onError={() => setFailedPhoto(person.photo)} className="h-full w-full object-cover" loading="lazy" />
+        <img src={cloudinaryImage(person.photo, IMAGE_SIZES.card)} alt={person.name || person.role} onError={() => setFailedPhoto(person.photo)} className="h-full w-full object-cover" loading="lazy" />
       ) : <UserRound size={64} strokeWidth={1.25} className="text-brand-green" aria-label={`${person.role} photo placeholder`} role="img" />}
     </div>
   );

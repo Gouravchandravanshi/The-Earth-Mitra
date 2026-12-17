@@ -1,4 +1,5 @@
 import { cartItemKey } from '../utils/productVariants';
+import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
 import BrandLogo from '../components/BrandLogo';
 import { useMemo, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
@@ -183,7 +184,7 @@ export default function CheckoutPage() {
         <h2 className="mb-5 text-lg font-bold text-brand-charcoal">Order summary</h2>
         <div className="mb-6 space-y-4">
           {cartItems.length ? cartItems.map((item, index) => <div key={cartItemKey(item)} className="flex items-center gap-3">
-            <div className="relative shrink-0"><img src={item.img || item.image || ''} alt={item.name} className="size-14 rounded-lg border border-gray-200 bg-white object-cover"/><span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-gray-600 text-[10px] font-bold text-white">{item.qty}</span></div>
+            <div className="relative shrink-0"><img src={cloudinaryImage(item.img || item.image || '', IMAGE_SIZES.thumb)} alt={item.name} className="size-14 rounded-lg border border-gray-200 bg-white object-cover"/><span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-gray-600 text-[10px] font-bold text-white">{item.qty}</span></div>
             <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm font-medium text-brand-charcoal">{item.name}</p>{item.weight && <p className="text-xs text-gray-500">{item.weight}</p>}</div>
             <span className="shrink-0 text-sm font-semibold">{money(Number(item.price) * Number(item.qty))}</span>
           </div>) : <p className="py-5 text-center text-sm text-gray-500">Your cart is empty.</p>}

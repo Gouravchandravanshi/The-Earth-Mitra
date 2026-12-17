@@ -15,7 +15,7 @@ const config = {
 const blank = kind => kind === 'products'
   ? { name: '', description: '', category: '', sku: '', mrp: '', price: '', discountPrice: '', stock: 0, origin: '', packContains: '', suitableUses: '', certifications: '', eco_certified: false, allergenInfo: { status: 'unknown', allergens: [], warnings: [] }, storage: { instructions: '', minTemperatureC: '', maxTemperatureC: '' }, faqs: [{ question: '', answer: '' }] }
   : kind === 'collections'
-    ? { name: '', description: '', image: '', products: [], isActive: true, sortOrder: 0 }
+    ? { name: '', description: '', image: '', products: [], isActive: true, showOnHomepage: false, sortOrder: 0 }
     : ['blogs', 'recipes'].includes(kind)
       ? { title: '', excerpt: '', content: '', coverImage: '', category: '', author: '', readTime: 5, tags: '', isPublished: false }
       : { title: '', altText: '', desktopImage: '', mobileImage: '', link: '', placement: 'hero', sortOrder: 0, isActive: true }
@@ -111,6 +111,7 @@ function RecordForm({ kind, initial, products, categories, onSave, busy, message
       {(previews.image || form.image) && <img src={previews.image || form.image} className="h-32 w-full rounded-lg object-cover" alt="Collection image preview" />}
       <label className="block"><span className="mb-1.5 block text-xs font-semibold text-ink">Products in collection</span><select multiple className="h-40 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink" value={selectedProducts} onChange={e => setForm(current => ({ ...current, products: [...e.target.selectedOptions].map(o => o.value) }))}>{products.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}</select><small className="text-mute">Use Ctrl or Cmd to select multiple products.</small></label>
       <div className="grid grid-cols-2 gap-3"><Input label="Sort order" name="sortOrder" value={form.sortOrder} onChange={change} type="number" min="0" /><label className="flex items-end gap-2 pb-2 text-sm text-ink"><input type="checkbox" name="isActive" checked={Boolean(form.isActive)} onChange={change} className="accent-[#1e6e53]" />Published</label></div>
+      <label className="flex items-start gap-2 text-sm text-ink"><input type="checkbox" name="showOnHomepage" checked={Boolean(form.showOnHomepage)} onChange={change} className="mt-0.5 accent-[#1e6e53]" /><span>Show on homepage<small className="block text-mute">Shows this collection as its own section on the home page. It must also be published.</small></span></label>
     </>}
     {['blogs', 'recipes'].includes(kind) && <>
       <Input label="Title" name="title" value={form.title} onChange={change} required />
@@ -168,7 +169,7 @@ export function ManagedCatalog({ kind, createPage = false }) {
           storage: { instructions: value.storage.instructions || '', minTemperatureC: value.storage.minTemperatureC === '' ? null : Number(value.storage.minTemperatureC), maxTemperatureC: value.storage.maxTemperatureC === '' ? null : Number(value.storage.maxTemperatureC) },
         }
       }
-      else if (kind === 'collections') body = { name: value.name.trim(), description: value.description, image: value.image, products: value.products.map(p => typeof p === 'object' ? p._id : p), isActive: Boolean(value.isActive), sortOrder: Number(value.sortOrder || 0) }
+      else if (kind === 'collections') body = { name: value.name.trim(), description: value.description, image: value.image, products: value.products.map(p => typeof p === 'object' ? p._id : p), isActive: Boolean(value.isActive), showOnHomepage: Boolean(value.showOnHomepage), sortOrder: Number(value.sortOrder || 0) }
       else if (['blogs', 'recipes'].includes(kind)) body = { title: value.title.trim(), excerpt: value.excerpt.trim(), content: value.content.trim(), coverImage: value.coverImage, category: value.category, author: (value.author || 'Earth Mitra').trim(), readTime: Number(value.readTime || 5), tags: (Array.isArray(value.tags) ? value.tags.join(',') : value.tags).split(',').map(x => x.trim()).filter(Boolean), isPublished: Boolean(value.isPublished) }
       else body = { title: value.title.trim(), altText: value.altText, desktopImage: value.desktopImage, mobileImage: value.mobileImage, link: value.link, placement: value.placement, sortOrder: Number(value.sortOrder || 0), isActive: Boolean(value.isActive) }
       if (kind === 'products' && value.productFiles?.length > 5) throw new Error('Upload a maximum of 5 product images at a time.')
@@ -212,7 +213,7 @@ export function ManagedCatalog({ kind, createPage = false }) {
       <div className="flex gap-4">{image ? <img src={image} alt={record.name || record.title} className="size-20 shrink-0 rounded-lg border border-line object-cover" /> : <div className="grid size-20 shrink-0 place-items-center rounded-lg bg-forest-50 text-forest-600"><ImagePlus /></div>}
         <div className="min-w-0 flex-1"><h2 className="truncate font-semibold text-ink">{record.name || record.title}</h2><p className="mt-1 line-clamp-2 text-xs text-mute">{record.description || record.excerpt || record.altText || record.slug || ''}</p>
           {kind === 'products' && <p className="mt-2 text-xs text-mute">MRP ₹{record.mrp ?? record.price} · Price ₹{record.price} · Discount ₹{record.discountPrice || 0} · Stock {record.stock}</p>}
-          {kind === 'collections' && <p className="mt-2 text-xs text-mute">{record.products?.length || 0} products · {record.isActive ? 'Active' : 'Hidden'}</p>}
+          {kind === 'collections' && <p className="mt-2 text-xs text-mute">{record.products?.length || 0} products · {record.isActive ? 'Active' : 'Hidden'}{record.showOnHomepage ? ' · On homepage' : ''}</p>}
           {kind === 'banners' && <p className="mt-2 text-xs text-mute">{record.placement} · {record.isActive ? 'Active' : 'Hidden'}</p>}
           {['blogs', 'recipes'].includes(kind) && <p className="mt-2 text-xs text-mute">{record.isPublished ? 'Published' : 'Draft'} · {record.category || 'Uncategorised'}</p>}
         </div></div>

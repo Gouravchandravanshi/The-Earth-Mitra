@@ -1,0 +1,41 @@
+{
+  // Earth Mitra: open this folder in VS Code and server + client + admin start automatically.
+  // Run manually anytime: Ctrl+Shift+P -> "Tasks: Run Task" -> "Start Earth Mitra (all)"
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Server (5000)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/server" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "earth-mitra", "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "Client (5173)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/client" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "earth-mitra", "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "Admin (5174)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/admin" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "earth-mitra", "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "Start Earth Mitra (all)",
+      "dependsOn": ["Server (5000)", "Client (5173)", "Admin (5174)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "runOptions": { "runOn": "folderOpen" }
+    }
+  ]
+}

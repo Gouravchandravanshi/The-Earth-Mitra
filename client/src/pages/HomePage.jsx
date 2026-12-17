@@ -1,6 +1,9 @@
 ﻿import { useState, useEffect, useRef } from 'react';
 import { useOutletContext, useNavigate, Link } from 'react-router';
+import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
 import InstagramReels from '../components/InstagramReels';
+import CategoryIcon from '../components/CategoryIcon';
+import { PDF_CATEGORIES, categoryPath } from '../data/categories';
 import ProductCard from '../components/ProductCard';
 import WhyChooseCarousel from '../components/WhyChooseCarousel';
 import { ProductGridSkeleton, ContentGridSkeleton, Skeleton } from '../components/Skeleton';
@@ -10,20 +13,36 @@ import usdaLogo from '../assets/organic certifications/USDA-Logo.avif';
 import jaivikBharatLogo from '../assets/organic certifications/a96f9d5db4cd26149505fef674fb262a.png';
 import vikasBanner from '../assets/Banner Images/vk_1_resize_desktop_banner.webp';
 // import jaggeryBanner from '../assets/Banner Images/jaggery_banner.png';
-import riceBanner from '../assets/Banner Images/resize_desktop_banner.webp';
-import oilBanner from '../assets/Banner Images/oil_desktop.webp';
-import purityBanner from '../assets/Banner Images/Generic-Banner_Jan_2026_4.webp';
-import journeyBanner from '../assets/Banner Images/Generic-Banner_Jan_2026_3.webp';
-import diwaliBanner from '../assets/Banner Images/Diwali-Banner.webp';
-import mobileDiwaliGheeBanner from '../assets/Banner Images/Mobile view/Diwali-Mobile-Banner-ghee.webp';
-import mobileJaggeryBanner from '../assets/Banner Images/Mobile view/jaggery_powder.jpeg';
-import mobileDiwaliOilBanner from '../assets/Banner Images/Mobile view/Diwali-Mobile-Banner-oil.webp';
-import mobileJourneyBanner from '../assets/Banner Images/Mobile view/Generic-Banner_Jan_2026_Mobile-2.webp';
-import mobilePurityBanner from '../assets/Banner Images/Mobile view/Generic-Banner_Jan_2026_Mobile-4.webp';
-import mobileOilBanner from '../assets/Banner Images/Mobile view/oil_mobile.webp';
+// Older desktop banners, paused for the New Year 2027 campaign:
+// import riceBanner from '../assets/Banner Images/resize_desktop_banner.webp';
+// import oilBanner from '../assets/Banner Images/oil_desktop.webp';
+// import purityBanner from '../assets/Banner Images/Generic-Banner_Jan_2026_4.webp';
+// import journeyBanner from '../assets/Banner Images/Generic-Banner_Jan_2026_3.webp';
+// import diwaliBanner from '../assets/Banner Images/Diwali-Banner.webp';
+// import newYearBannerV1 from '../assets/Banner Images/New-Year-2027-Banner.webp';
+import newYearBanner from '../assets/Banner Images/New-Year-2027-Banner-v2.webp';
+import newYearOfferBanner from '../assets/Banner Images/New-Year-Festive-Offer-Banner.webp';
+import danedarGheeBanner from '../assets/Banner Images/Danedar-A2-Ghee-Banner.webp';
+import gheeJaggeryBanner from '../assets/Banner Images/Ghee-Jaggery-Purity-Banner.webp';
+// New Year 2027 mobile banners (3:4, 1080x1440):
+import mobileNewYearBanner from '../assets/Banner Images/Mobile view/New-Year-2027-Mobile-Banner.webp';
+import mobileNewYearOfferBanner from '../assets/Banner Images/Mobile view/New-Year-Festive-Offer-Mobile-Banner.webp';
+import mobileDanedarGheeBanner from '../assets/Banner Images/Mobile view/Danedar-A2-Ghee-Mobile-Banner.webp';
+import mobileGheeJaggeryBanner from '../assets/Banner Images/Mobile view/Ghee-Jaggery-Purity-Mobile-Banner-v2.webp';
 import mobileRiceBanner from '../assets/Banner Images/Mobile view/resize_mobile_banner.webp';
-import giftBoxBanner from '../assets/Nothing to hide everything to show section/Gift-Box-Diwali-Banner-2.webp';
-import giftBoxMobileBanner from '../assets/Nothing to hide everything to show section/For mobile/Gift-Box-Diwali-Mobile-Banner-2.webp';
+// Older mobile banners, paused for the New Year 2027 campaign:
+// import mobileGheeJaggeryBannerV1 from '../assets/Banner Images/Mobile view/Ghee-Jaggery-Purity-Mobile-Banner.webp';
+// import mobileDiwaliGheeBanner from '../assets/Banner Images/Mobile view/Diwali-Mobile-Banner-ghee.webp';
+// import mobileJaggeryBanner from '../assets/Banner Images/Mobile view/jaggery_powder.jpeg';
+// import mobileDiwaliOilBanner from '../assets/Banner Images/Mobile view/Diwali-Mobile-Banner-oil.webp';
+// import mobileJourneyBanner from '../assets/Banner Images/Mobile view/Generic-Banner_Jan_2026_Mobile-2.webp';
+// import mobilePurityBanner from '../assets/Banner Images/Mobile view/Generic-Banner_Jan_2026_Mobile-4.webp';
+// import mobileOilBanner from '../assets/Banner Images/Mobile view/oil_mobile.webp';
+// Diwali gifting banners, replaced by Makar Sankranti:
+// import giftBoxBanner from '../assets/Nothing to hide everything to show section/Gift-Box-Diwali-Banner-2.webp';
+// import giftBoxMobileBanner from '../assets/Nothing to hide everything to show section/For mobile/Gift-Box-Diwali-Mobile-Banner-2.webp';
+import giftBoxBanner from '../assets/Nothing to hide everything to show section/Makar-Sankranti-Gifting-Banner.webp';
+import giftBoxMobileBanner from '../assets/Nothing to hide everything to show section/For mobile/Makar-Sankranti-Gifting-Mobile-Banner.webp';
 
 /* â”€â”€â”€ Hero slides â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const SLIDES = [
@@ -56,20 +75,27 @@ const SLIDES = [
     },
 ];
 /* â”€â”€â”€ Category icons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+// Link to a menu category (and optionally one of its dropdown items), e.g. /products?category=Ghee+%26+Oils
+function categoryLink(name, itemLabel) {
+  const category = PDF_CATEGORIES.find(entry => entry.name === name);
+  if (!category) return '/products';
+  return categoryPath(category, itemLabel ? category.items.find(item => item.label === itemLabel) : undefined);
+}
 const CATEGORIES = [
-  { icon: Tag, accent: BadgePercent, label: 'Combo & Deals', path: '/collections/combo-deals', anim: 'wiggle' },
-  { icon: Nut, accent: Droplet, label: 'Dry Fruits & Nuts', path: '/collections/tea-coffee-healthy', anim: 'bounce' },
-  { icon: Package, accent: Wheat, label: 'Flour / Atta & Suji', path: '/collections/atta-rice-dal', anim: 'pop' },
-  { icon: HandHeart, accent: Heart, label: 'Health Foods', path: '/collections/tea-coffee-healthy', anim: 'wiggle' },
-  { icon: Bean, accent: Citrus, label: 'Pulses & Dal', path: '/collections/atta-rice-dal', anim: 'bounce' },
-  { icon: Milk, accent: Droplet, label: 'Oils & Ghee', path: '/collections/masala-oil-more', anim: 'pop' },
-  { icon: Clock3, accent: Sparkles, label: 'Ready To Cook', path: '/collections/combo-deals', anim: 'wiggle' },
-  { icon: Soup, accent: Wheat, label: 'Rice & Rice Products', path: '/collections/atta-rice-dal', anim: 'bounce' },
-  { icon: Milk, accent: Sparkles, label: 'Salts & Sugar', path: '/collections/masala-oil-more', anim: 'pop' },
-  { icon: Flower2, accent: Citrus, label: 'Spices & Masalas', path: '/collections/masala-oil-more', anim: 'wiggle' },
+  { icon: Tag, accent: BadgePercent, video: 'combo-deals', label: 'Combo & Deals', path: '/collections/exclusive-combos', anim: 'wiggle' },
+  { icon: Nut, accent: Droplet, video: 'dry-fruits-nuts', label: 'Dry Fruits & Nuts', path: categoryLink('Nuts & Seeds'), anim: 'bounce' },
+  { icon: Package, accent: Wheat, video: 'flour-atta-suji', label: 'Flour / Atta & Suji', path: categoryLink('Flours & Soji'), anim: 'pop' },
+  { icon: HandHeart, accent: Heart, video: 'health-foods', label: 'Health Foods', path: categoryLink('Wellness'), anim: 'wiggle' },
+  { icon: Bean, accent: Citrus, video: 'pulses-dal', label: 'Pulses & Dal', path: categoryLink('Dals & Pulses'), anim: 'bounce' },
+  { icon: Milk, accent: Droplet, video: 'oils-ghee', label: 'Oils & Ghee', path: categoryLink('Ghee & Oils'), anim: 'pop' },
+  { icon: Clock3, accent: Sparkles, video: 'ready-to-cook', label: 'Ready To Cook', path: categoryLink('Snacks', 'Noodles & Pasta'), anim: 'wiggle' },
+  { icon: Soup, accent: Wheat, video: 'rice', label: 'Rice & Rice Products', path: categoryLink('Millets & Whole Grains', 'Whole Grains (1 & 5 kg)'), anim: 'bounce' },
+  { icon: Milk, accent: Sparkles, video: 'salt-sugar', label: 'Salts & Sugar', path: categoryLink('Salt & Spices', 'Salt'), anim: 'pop' },
+  { icon: Flower2, accent: Citrus, video: 'spices-masalas', label: 'Spices & Masalas', path: categoryLink('Salt & Spices', 'Spices'), anim: 'wiggle' },
 ];
 /* â”€â”€â”€ Animated category icon â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-function CategoryIcon({ cat, index }) {
+// Old lucide-icon version, kept for easy rollback (swap it back in CategoryCarousel).
+function LegacyCategoryIcon({ cat, index }) {
     const [hovered, setHovered] = useState(false);
     const [animKey, setAnimKey] = useState(0);
     const Icon = cat.icon;
@@ -115,8 +141,8 @@ function CategoryCarousel() {
         <button type="button" onClick={() => scroll(-1)} aria-label="Previous categories" className="absolute left-0 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-transparent text-brand-charcoal sm:hidden hover:text-brand-green focus-visible:text-brand-green">
           <ChevronLeft size={20} />
         </button>
-        <div ref={scrollRef} className="flex items-start justify-start gap-4 overflow-x-auto scroll-smooth px-8 pb-1 scrollbar-hide lg:justify-center lg:gap-8 lg:px-0">
-          {CATEGORIES.map((cat, i) => <div key={cat.label} data-category-item className="shrink-0"><CategoryIcon cat={cat} index={i}/></div>)}
+        <div ref={scrollRef} className="flex items-start justify-start gap-4 overflow-x-auto scroll-smooth px-8 pt-1 pb-1 scrollbar-hide lg:justify-center lg:gap-8 lg:px-0">
+          {CATEGORIES.map((cat, i) => <div key={cat.label} data-category-item className="shrink-0"><CategoryIcon name={cat.video} label={cat.label} to={cat.path} set="illustrated" /></div>)}
         </div>
         <button type="button" onClick={() => scroll(1)} aria-label="Next categories" className="absolute right-0 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-transparent text-brand-charcoal sm:hidden hover:text-brand-green focus-visible:text-brand-green">
           <ChevronRight size={20} />
@@ -222,23 +248,35 @@ function HeroCarousel({ onShopNow }) {
 }
 
 const HOME_BANNERS = [
+  { src: newYearBanner, alt: 'Happy New Year 2027 from Earth Mitra Farmers: A2 cultured cow ghee and jaggery powder', href: '/products' },
+  { src: newYearOfferBanner, alt: 'New Year 2027 special: pure start, festive offer on A2 cow ghee and unrefined jaggery', href: '/collections/combo-deals' },
+  { src: danedarGheeBanner, alt: 'Danedar A2 cultured cow ghee: lactose and casein free, rich in nutrition', href: '/products' },
+  { src: gheeJaggeryBanner, alt: 'Pure A2 cow ghee and unrefined jaggery: farm-fresh purity', href: '/products' },
   { src: vikasBanner, alt: 'Stock up on certified organic goodness', href: '/products' },
-  { src: riceBanner, alt: 'Long grain, aged and aromatic organic rice', href: '/collections/atta-rice-dal' },
-  { src: oilBanner, alt: 'Get a free oil pourer with every oil bottle purchase', href: '/collections/masala-oil-more' },
-  { src: purityBanner, alt: 'Scan the QR code to view product purity test reports', href: '/about' },
-  { src: journeyBanner, alt: 'The journey from our farms to your plates', href: '/blogs/farm-to-fork-journey' },
-  { src: diwaliBanner, alt: 'Diwali sale on organic essentials', href: '/collections/combo-deals' },
+  // Older banners, paused for the New Year 2027 campaign:
+  // { src: newYearBannerV1, alt: 'Happy New Year 2027 from Earth Mitra Farmers (first version)', href: '/products' },
+  // { src: riceBanner, alt: 'Long grain, aged and aromatic organic rice', href: '/collections/atta-rice-dal' },
+  // { src: oilBanner, alt: 'Get a free oil pourer with every oil bottle purchase', href: '/collections/masala-oil-more' },
+  // { src: purityBanner, alt: 'Scan the QR code to view product purity test reports', href: '/about' },
+  // { src: journeyBanner, alt: 'The journey from our farms to your plates', href: '/blogs/farm-to-fork-journey' },
+  // { src: diwaliBanner, alt: 'Diwali sale on organic essentials', href: '/collections/combo-deals' },
   // { src: jaggeryBanner, alt: 'New arrival: Organic essentials', href: '/collections/organic-essentials' }
 ];
 
 const MOBILE_BANNERS = [
+  { src: mobileNewYearBanner, alt: 'Happy New Year 2027 from Earth Mitra Farmers: A2 cultured cow ghee and jaggery powder', href: '/products' },
+  { src: mobileNewYearOfferBanner, alt: 'New Year 2027 special: pure start, festive offer on A2 cow ghee and unrefined jaggery', href: '/collections/combo-deals' },
+  { src: mobileDanedarGheeBanner, alt: 'Danedar A2 cultured cow ghee: lactose and casein free, rich in nutrition', href: '/products' },
+  { src: mobileGheeJaggeryBanner, alt: 'Pure A2 cow ghee and unrefined jaggery cubes: farm-fresh purity', href: '/products' },
   { src: mobileRiceBanner, alt: 'Long grain, aged and aromatic organic rice', href: '/collections/atta-rice-dal' },
-  { src: mobileOilBanner, alt: 'Get a free oil pourer with every oil bottle purchase', href: '/collections/masala-oil-more' },
-  { src: mobilePurityBanner, alt: 'Scan the QR code to view product purity test reports', href: '/about' },
-  { src: mobileJourneyBanner, alt: 'The journey from our farms to your plates', href: '/blogs/farm-to-fork-journey' },
-  { src: mobileDiwaliOilBanner, alt: 'Diwali sale on organic oils', href: '/collections/combo-deals' },
-  { src: mobileDiwaliGheeBanner, alt: 'Diwali sale on pure ghee', href: '/collections/combo-deals' },
-  { src: mobileJaggeryBanner, alt: 'MobileJaggeryBanner', href: '/collections/combo-deals' },
+  // Older banners, paused for the New Year 2027 campaign:
+  // { src: mobileGheeJaggeryBannerV1, alt: 'Pure A2 cow ghee and unrefined jaggery: farm-fresh purity', href: '/products' },
+  // { src: mobileOilBanner, alt: 'Get a free oil pourer with every oil bottle purchase', href: '/collections/masala-oil-more' },
+  // { src: mobilePurityBanner, alt: 'Scan the QR code to view product purity test reports', href: '/about' },
+  // { src: mobileJourneyBanner, alt: 'The journey from our farms to your plates', href: '/blogs/farm-to-fork-journey' },
+  // { src: mobileDiwaliOilBanner, alt: 'Diwali sale on organic oils', href: '/collections/combo-deals' },
+  // { src: mobileDiwaliGheeBanner, alt: 'Diwali sale on pure ghee', href: '/collections/combo-deals' },
+  // { src: mobileJaggeryBanner, alt: 'MobileJaggeryBanner', href: '/collections/combo-deals' },
 ];
 
 function BannerImage({ src, alt }) {
@@ -247,7 +285,7 @@ function BannerImage({ src, alt }) {
     {status === 'loading' && <div role="status" className="absolute inset-0"><span className="sr-only">Loading banner…</span><Skeleton className="h-full w-full rounded-none" /></div>}
     {status === 'error'
       ? <div className="grid min-h-[300px] place-items-center px-8 text-center text-brand-green">{alt}</div>
-      : <img src={src} alt={alt} className={`block h-auto w-full ${status === 'loading' ? 'opacity-0' : ''}`} onLoad={() => setStatus('loaded')} onError={() => setStatus('error')} />}
+      : <img src={cloudinaryImage(src, IMAGE_SIZES.wide)} alt={alt} className={`block h-auto w-full ${status === 'loading' ? 'opacity-0' : ''}`} onLoad={() => setStatus('loaded')} onError={() => setStatus('error')} />}
   </div>;
 }
 
@@ -388,6 +426,7 @@ export default function HomePage() {
     const [comboProducts, setComboProducts] = useState([]);
     const [comboLoadError, setComboLoadError] = useState('');
     const [comboLoading, setComboLoading] = useState(true);
+    const [homeCollections, setHomeCollections] = useState([]);
     const [blogs, setBlogs] = useState([]);
     const [recipes, setRecipes] = useState([]);
     const [editorialLoading, setEditorialLoading] = useState(true);
@@ -416,13 +455,19 @@ export default function HomePage() {
             const findCollection = names => collections.find(collection => names.includes(collectionKey(collection.name)) || names.includes(collectionKey(collection.slug)));
             const bestsellersCollection = findCollection(['bestseller', 'bestsellers']);
             const combosCollection = findCollection(['exclusivecombo', 'exclusivecombos']);
-            const [best, combos] = await Promise.all([
+            // Collections ticked "Show on homepage" in admin. Bestsellers and Exclusive Combos already have their own sections.
+            const featured = collections.filter(collection => collection.showOnHomepage && collection !== bestsellersCollection && collection !== combosCollection);
+            const [best, combos, featuredResults] = await Promise.all([
                 bestsellersCollection ? getCollection(bestsellersCollection.slug) : Promise.resolve({ products: [] }),
                 combosCollection ? getCollection(combosCollection.slug) : Promise.resolve({ products: [] }),
+                Promise.allSettled(featured.map(collection => getCollection(collection.slug))),
             ]);
             if (active) {
                 setBestsellerProducts((best.products || []).map(toDisplayProduct));
                 setComboProducts((combos.products || []).map(toDisplayProduct));
+                setHomeCollections(featuredResults
+                    .filter(result => result.status === 'fulfilled' && result.value?.products?.length)
+                    .map(result => ({ ...result.value, products: result.value.products.map(toDisplayProduct) })));
             }
         })()
             .catch(error => {
@@ -453,7 +498,7 @@ export default function HomePage() {
       <BannerCarousel />
 
       {/* Category Icons */}
-      <section className="border-b border-gray-100 py-6 bg-white shadow-sm">
+      <section className="border-b border-gray-100 py-2 bg-white shadow-sm lg:py-3">
         <div className="max-w-[1680px] mx-auto px-0 lg:px-10">
           <CategoryCarousel />
         </div>
@@ -498,6 +543,25 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Collections ticked "Show on homepage" in admin */}
+      {homeCollections.map(collection => <section key={collection._id || collection.slug} className="py-14 bg-white">
+        <div className="mx-auto w-full px-4 lg:px-0" style={{ maxWidth: '1392px' }}>
+          <div className="mb-10 text-center">
+            <h2 className="section-heading font-bold text-brand-charcoal">{collection.name}</h2>
+            {collection.description && <p className="mx-auto mt-2 max-w-2xl text-sm text-gray-500">{collection.description}</p>}
+            <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-brand-accent"/>
+          </div>
+          <div className="grid justify-center gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 330px))' }}>
+            {collection.products.slice(0, 8).map(product => <ProductCard key={product.id || product._id || product.slug} product={product} onAddToCart={addToCart}/>)}
+          </div>
+          <div className="mt-10 text-center">
+            <Link to={`/collections/${collection.slug}`} className="inline-block rounded-full border-2 border-brand-green px-8 py-3 font-bold text-brand-green transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-green hover:text-white hover:shadow-lg focus-visible:bg-brand-green focus-visible:text-white">
+              View All {collection.name}
+            </Link>
+          </div>
+        </div>
+      </section>)}
+
       {/* More products from the catalog API */}
       {(productsLoading || moreProducts.length > 0 || productLoadError) && <section className="py-14 bg-brand-surface border-y border-gray-100">
         <div className="mx-auto w-full px-4 lg:px-0" style={{ maxWidth: '1392px' }}>
@@ -524,12 +588,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Diwali gifting banner */}
-      <section aria-label="Diwali gifting" className="diwali-gifting-banner">
+      {/* Festive gifting banner (Makar Sankranti) */}
+      <section aria-label="Makar Sankranti gifting" className="diwali-gifting-banner">
         <Link to="/collections/combo-deals" className="diwali-gifting-banner__link">
           <picture className="diwali-gifting-banner__picture">
             <source media="(max-width: 767px)" srcSet={giftBoxMobileBanner} />
-            <img src={giftBoxBanner} alt="Elevate your Diwali gifting experience. Discover gift boxes." className="diwali-gifting-banner__image" loading="lazy" />
+            <img src={giftBoxBanner} alt="Happy Makar Sankranti: festive gifting specials, pure and traditional hampers with A2 cow ghee and jaggery" className="diwali-gifting-banner__image" loading="lazy" />
           </picture>
         </Link>
       </section>
@@ -545,7 +609,7 @@ export default function HomePage() {
             {editorialLoading && <ContentGridSkeleton label="Loading recipes…" className="md:col-span-3" />}
             {recipes.slice(0, 3).map((recipe) => (<Link key={recipe._id || recipe.slug} to={`/recipes/${recipe.slug}`} className="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group block hover:-translate-y-1">
                 <div className="overflow-hidden">
-                  <img src={recipe.coverImage || vikasBanner} alt={recipe.title} className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-500"/>
+                  <img src={cloudinaryImage(recipe.coverImage || vikasBanner, IMAGE_SIZES.cover)} alt={recipe.title} className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-500"/>
                 </div>
                 <div className="p-5">
                   <h3 className="text-sm font-bold text-brand-green mb-1 leading-snug group-hover:underline">{recipe.title}</h3>
@@ -598,7 +662,7 @@ export default function HomePage() {
             {editorialLoading && <ContentGridSkeleton label="Loading blog posts…" className="md:col-span-3" />}
             {blogs.slice(0, 3).map((blog) => (<Link key={blog._id || blog.slug} to={`/blogs/${blog.slug}`} className="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group block hover:-translate-y-1">
                 <div className="overflow-hidden">
-                  <img src={blog.coverImage || vikasBanner} alt={blog.title} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"/>
+                  <img src={cloudinaryImage(blog.coverImage || vikasBanner, IMAGE_SIZES.cover)} alt={blog.title} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"/>
                 </div>
                 <div className="p-5">
                   <span className="text-xs font-semibold text-brand-green uppercase tracking-wide">{blog.category}</span>

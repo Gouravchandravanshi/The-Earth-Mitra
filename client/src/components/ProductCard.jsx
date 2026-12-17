@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
 import { Link } from 'react-router';
 import StarRating from './StarRating';
 export default function ProductCard({ product, onAddToCart }) {
@@ -19,7 +20,7 @@ export default function ProductCard({ product, onAddToCart }) {
     return (<div className="h-[500px] w-full border border-gray-300 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 group bg-white flex flex-col">
       <div className="relative block shrink-0 bg-gray-50 overflow-hidden aspect-square" onMouseEnter={() => setImageHovered(true)} onMouseMove={handleImageHover} onMouseLeave={() => { setImageHovered(false); setActiveImage(0); }}>
         <Link to={productHref} className="absolute inset-0 block overflow-hidden">
-          {images[activeImage % images.length] ? <img src={images[activeImage % images.length]} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy"/> : <span className="grid h-full place-items-center text-xs text-gray-400">Image unavailable</span>}
+          {images[activeImage % images.length] ? <img src={cloudinaryImage(images[activeImage % images.length], IMAGE_SIZES.card)} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy"/> : <span className="grid h-full place-items-center text-xs text-gray-400">Image unavailable</span>}
         </Link>
         {product.save && (<div className={`absolute top-2 left-2 z-10 bg-brand-green text-white text-xs font-bold px-2.5 py-1.5 rounded-full shadow-sm transition-opacity ${imageHovered ? 'opacity-0' : 'opacity-100'}`}>
             Save {product.save}%

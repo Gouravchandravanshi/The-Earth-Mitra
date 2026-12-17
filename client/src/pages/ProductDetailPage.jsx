@@ -1,4 +1,5 @@
 import VariantSelector from '../components/VariantSelector';
+import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
 import { defaultVariant, formatMoney, variantKey, withVariant } from '../utils/productVariants';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
@@ -71,13 +72,13 @@ function ImageGallery({ images, name, save }) {
   return <div className="min-w-0">
     <div className="relative aspect-square overflow-hidden rounded-2xl bg-brand-surface shadow-sm">
       {save > 0 && <span className="absolute left-4 top-4 z-10 rounded-full bg-brand-green px-3 py-1.5 text-sm font-bold text-white shadow">Save {save}%</span>}
-      {images[active] ? <img src={images[active]} alt={name} className="block h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-sm text-gray-400">Product image unavailable</div>}
+      {images[active] ? <img src={cloudinaryImage(images[active], IMAGE_SIZES.detail)} alt={name} className="block h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-sm text-gray-400">Product image unavailable</div>}
       {images.length > 1 && <>
         <button type="button" aria-label="Previous image" onClick={() => move(-1)} className="absolute left-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brand-charcoal shadow hover:bg-white hover:text-brand-green focus-visible:bg-white focus-visible:text-brand-green"><ChevronLeft /></button>
         <button type="button" aria-label="Next image" onClick={() => move(1)} className="absolute right-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brand-charcoal shadow hover:bg-white hover:text-brand-green focus-visible:bg-white focus-visible:text-brand-green"><ChevronRight /></button>
       </>}
     </div>
-    {images.length > 1 && <div className="mt-4 flex gap-3 overflow-x-auto pb-1">{images.map((image, index) => <button key={`${image}-${index}`} type="button" aria-label={`Show image ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)} className={`size-16 shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${active === index ? 'border-brand-green' : 'border-gray-200 hover:border-brand-green'}`}><img src={image} alt="" className="h-full w-full object-cover" /></button>)}</div>}
+    {images.length > 1 && <div className="mt-4 flex gap-3 overflow-x-auto pb-1">{images.map((image, index) => <button key={`${image}-${index}`} type="button" aria-label={`Show image ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)} className={`size-16 shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${active === index ? 'border-brand-green' : 'border-gray-200 hover:border-brand-green'}`}><img src={cloudinaryImage(image, IMAGE_SIZES.thumb)} alt="" className="h-full w-full object-cover" /></button>)}</div>}
   </div>;
 }
 

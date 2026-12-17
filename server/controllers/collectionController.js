@@ -6,7 +6,7 @@ const Product = require("../models/Product");
 const invalid = (res, message) => res.status(400).json({ message });
 const validId = value => mongoose.isValidObjectId(value);
 const validate = async (body, { partial = false } = {}) => {
-  const allowed = ["name", "description", "image", "products", "isActive", "sortOrder"];
+  const allowed = ["name", "description", "image", "products", "isActive", "showOnHomepage", "sortOrder"];
   const unknown = Object.keys(body || {}).find(key => !allowed.includes(key));
   if (unknown) return `Unknown field: ${unknown}`;
   if (!partial && (typeof body.name !== "string" || !body.name.trim())) return "name is required";
@@ -19,6 +19,7 @@ const validate = async (body, { partial = false } = {}) => {
     if (body.products.length && await Product.countDocuments({ _id: { $in: body.products } }) !== body.products.length) return "One or more products do not exist";
   }
   if (body.isActive !== undefined && typeof body.isActive !== "boolean") return "isActive must be a boolean";
+  if (body.showOnHomepage !== undefined && typeof body.showOnHomepage !== "boolean") return "showOnHomepage must be a boolean";
   if (body.sortOrder !== undefined && (!Number.isInteger(Number(body.sortOrder)) || Number(body.sortOrder) < 0)) return "sortOrder must be a non-negative integer";
   if (body.name !== undefined && !slugify(body.name, { lower: true, strict: true })) return "name must contain letters or numbers";
   return null;
@@ -26,7 +27,7 @@ const validate = async (body, { partial = false } = {}) => {
 
 const publicList = async (_req, res) => {
   try {
-    const collections = await Collection.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).select("name slug description image products sortOrder").lean();
+    const collections = await Collection.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).select("name slug description image products showOnHomepage sortOrder").lean();
     return res.json(collections.map(({ products, ...collection }) => ({ ...collection, productCount: products.length })));
   } catch { return res.status(500).json({ message: "Unable to retrieve collections" }); }
 };

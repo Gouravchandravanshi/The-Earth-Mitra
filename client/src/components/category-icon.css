@@ -1,0 +1,75 @@
+/* Category icon cards (from category-icons-kit-v4), sized for the homepage category carousel: no card box, small icons, one row.
+   - idle:  <name>-idle.mp4 loops forever (steam, dust, sparkles, swaying wheat...)
+   - hover: <name>-hover.mp4 (full story) plays once; mouse out or end -> back to idle
+   Brand colours: #087F52 (green), #2B2A29 (dark). */
+
+.cat-card {
+  --green: #087F52;
+  --dark: #2B2A29;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--dark);
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cat-icon {
+  position: relative;
+  width: 84px;  /* mobile: bigger, the row scrolls sideways anyway */
+  height: 84px;
+  display: block;
+}
+@media (min-width: 640px) {
+  .cat-icon { width: 72px; height: 72px; }
+}
+@media (min-width: 1024px) {
+  .cat-icon { width: 96px; height: 96px; } /* desktop */
+}
+.cat-icon img,
+.cat-icon video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.cat-icon .cat-hover { opacity: 0; }
+.cat-card.is-playing .cat-hover { opacity: 1; }
+.cat-card.is-playing .cat-idle  { opacity: 0; }
+
+.cat-label {
+  position: relative;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  transition: color .25s ease;
+}
+@media (min-width: 1024px) {
+  .cat-label { font-size: 13px; }
+}
+.cat-label::after {
+  content: ""; position: absolute; left: 50%; bottom: -4px;
+  width: 0; height: 2px; border-radius: 2px; background: var(--green);
+  transition: width .3s ease, left .3s ease;
+}
+
+.cat-card:hover,
+.cat-card:focus-visible {
+  transform: translateY(-3px);
+  outline: none;
+}
+.cat-card:hover .cat-label,
+.cat-card:focus-visible .cat-label { color: var(--green); }
+.cat-card:hover .cat-label::after,
+.cat-card:focus-visible .cat-label::after { width: 70%; left: 15%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-card { transition: none; }
+}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
 // CHANGED: added useParams so /pages/account/:tab can open the matching tab
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
 import { getMyOrders } from '../api';
@@ -128,7 +129,7 @@ function OrdersTab({ orders, loading, error }) {
             <div className="text-right"><span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-semibold capitalize text-brand-green-dark">Payment {order.paymentInfo?.status || 'pending'}</span><p className="mt-1 text-xs capitalize text-gray-500">Order {order.status}</p></div>
           </div>
           <div className="space-y-3 py-4">{order.items?.map((item, index) => <div key={`${item.product?._id || item.product || item.name}-${index}`} className="flex items-center gap-3">
-            <img src={item.image || item.product?.images?.[0]?.url || ''} alt={item.name || item.product?.name || 'Product'} className="size-14 rounded-lg border border-gray-100 bg-gray-50 object-cover"/>
+            <img src={cloudinaryImage(item.image || item.product?.images?.[0]?.url || '', IMAGE_SIZES.thumb)} alt={item.name || item.product?.name || 'Product'} className="size-14 rounded-lg border border-gray-100 bg-gray-50 object-cover"/>
             <div className="min-w-0 flex-1"><p className="line-clamp-2 text-sm font-medium text-brand-charcoal">{item.name || item.product?.name || 'Product'}</p><p className="text-xs text-gray-500">Qty {item.qty} · ₹{Number(item.price || 0).toLocaleString('en-IN')}</p></div>
             <span className="shrink-0 text-sm font-semibold text-brand-charcoal">₹{(Number(item.price || 0) * Number(item.qty || 0)).toLocaleString('en-IN')}</span>
           </div>)}</div>
