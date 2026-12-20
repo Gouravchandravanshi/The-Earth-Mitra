@@ -11,7 +11,7 @@ import { BadgePercent, Bean, ChevronLeft, ChevronRight, Citrus, Clock3, Droplet,
 import { getBanners, getCollection, getCollections, getContentList, getProducts, toDisplayProduct } from '../api';
 import usdaLogo from '../assets/organic certifications/USDA-Logo.avif';
 import jaivikBharatLogo from '../assets/organic certifications/a96f9d5db4cd26149505fef674fb262a.png';
-import vikasBanner from '../assets/Banner Images/vk_1_resize_desktop_banner.webp';
+// import vikasBanner from '../assets/Banner Images/vk_1_resize_desktop_banner.webp';
 // import jaggeryBanner from '../assets/Banner Images/jaggery_banner.png';
 // Older desktop banners, paused for the New Year 2027 campaign:
 // import riceBanner from '../assets/Banner Images/resize_desktop_banner.webp';
@@ -33,7 +33,7 @@ import mobileDanedarGheeBanner from '../assets/Banner Images/Mobile view/Danedar
 import mobileGheeJaggeryBanner from '../assets/Banner Images/Mobile view/Ghee-Jaggery-Purity-Mobile-Banner-v2.webp';
 import mobileStapleGrainsBanner from '../assets/Banner Images/Mobile view/Staple-Grains-Mobile-Banner.webp';
 import mobileAncientGrainsBanner from '../assets/Banner Images/Mobile view/Ancient-Grains-Millets-Mobile-Banner.webp';
-import mobileRiceBanner from '../assets/Banner Images/Mobile view/resize_mobile_banner.webp';
+// import mobileRiceBanner from '../assets/Banner Images/Mobile view/resize_mobile_banner.webp';
 // Older mobile banners, paused for the New Year 2027 campaign:
 // import mobileGheeJaggeryBannerV1 from '../assets/Banner Images/Mobile view/Ghee-Jaggery-Purity-Mobile-Banner.webp';
 // import mobileDiwaliGheeBanner from '../assets/Banner Images/Mobile view/Diwali-Mobile-Banner-ghee.webp';
@@ -298,7 +298,7 @@ const HOME_BANNERS = [
   { src: gheeJaggeryBanner, alt: 'Pure A2 cow ghee and unrefined jaggery: farm-fresh purity', href: '/products' },
   { src: stapleGrainsBanner, alt: "India's staple grains: khapli wheat, bajra, amaranth, makka, sesame and jowar, 100% natural and farmer direct", href: categoryLink('Millets & Whole Grains', 'Whole Grains (1 & 5 kg)') },
   { src: ancientGrainsBanner, alt: "India's ancient grains: ragi, browntop, barnyard, proso, foxtail, little and kodo millets and quinoa, farmer direct", href: categoryLink('Millets & Whole Grains', 'Millets (1 & 5 kg)') },
-  { src: vikasBanner, alt: 'Stock up on certified organic goodness', href: '/products' },
+  // { src: vikasBanner, alt: 'Stock up on certified organic goodness', href: '/products' },
   // Older banners, paused for the New Year 2027 campaign:
   // { src: newYearBannerV1, alt: 'Happy New Year 2027 from Earth Mitra Farmers (first version)', href: '/products' },
   // { src: riceBanner, alt: 'Long grain, aged and aromatic organic rice', href: '/collections/atta-rice-dal' },
@@ -316,7 +316,7 @@ const MOBILE_BANNERS = [
   { src: mobileGheeJaggeryBanner, alt: 'Pure A2 cow ghee and unrefined jaggery cubes: farm-fresh purity', href: '/products' },
   { src: mobileStapleGrainsBanner, alt: "India's staple grains: khapli wheat, bajra, amaranth, makka, sesame and jowar, 100% natural and farmer direct", href: categoryLink('Millets & Whole Grains', 'Whole Grains (1 & 5 kg)') },
   { src: mobileAncientGrainsBanner, alt: "India's ancient grains: ragi, browntop, barnyard, proso, foxtail, little and kodo millets and quinoa, farmer direct", href: categoryLink('Millets & Whole Grains', 'Millets (1 & 5 kg)') },
-  { src: mobileRiceBanner, alt: 'Long grain, aged and aromatic organic rice', href: '/collections/atta-rice-dal' },
+  // { src: mobileRiceBanner, alt: 'Long grain, aged and aromatic organic rice', href: '/collections/atta-rice-dal' },
   // Older banners, paused for the New Year 2027 campaign:
   // { src: mobileGheeJaggeryBannerV1, alt: 'Pure A2 cow ghee and unrefined jaggery: farm-fresh purity', href: '/products' },
   // { src: mobileOilBanner, alt: 'Get a free oil pourer with every oil bottle purchase', href: '/collections/masala-oil-more' },
@@ -655,7 +655,7 @@ export default function HomePage() {
             {editorialLoading && <ContentGridSkeleton label="Loading recipes…" className="md:col-span-3" />}
             {recipes.slice(0, 3).map((recipe) => (<Link key={recipe._id || recipe.slug} to={`/recipes/${recipe.slug}`} className="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group block hover:-translate-y-1">
                 <div className="overflow-hidden">
-                  <img src={cloudinaryImage(recipe.coverImage || vikasBanner, IMAGE_SIZES.cover)} alt={recipe.title} className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-500"/>
+                  <img src={cloudinaryImage(recipe.coverImage || stapleGrainsBanner, IMAGE_SIZES.cover)} alt={recipe.title} className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-500"/>
                 </div>
                 <div className="p-5">
                   <h3 className="text-sm font-bold text-brand-green mb-1 leading-snug group-hover:underline">{recipe.title}</h3>
@@ -708,7 +708,7 @@ export default function HomePage() {
             {editorialLoading && <ContentGridSkeleton label="Loading blog posts…" className="md:col-span-3" />}
             {blogs.slice(0, 3).map((blog) => (<Link key={blog._id || blog.slug} to={`/blogs/${blog.slug}`} className="border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group block hover:-translate-y-1">
                 <div className="overflow-hidden">
-                  <img src={cloudinaryImage(blog.coverImage || vikasBanner, IMAGE_SIZES.cover)} alt={blog.title} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"/>
+                  <img src={cloudinaryImage(blog.coverImage || stapleGrainsBanner, IMAGE_SIZES.cover)} alt={blog.title} className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"/>
                 </div>
                 <div className="p-5">
                   <span className="text-xs font-semibold text-brand-green uppercase tracking-wide">{blog.category}</span>
