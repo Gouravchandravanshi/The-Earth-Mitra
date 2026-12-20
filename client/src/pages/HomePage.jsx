@@ -24,11 +24,15 @@ import newYearBanner from '../assets/Banner Images/New-Year-2027-Banner-v2.webp'
 import newYearOfferBanner from '../assets/Banner Images/New-Year-Festive-Offer-Banner.webp';
 import danedarGheeBanner from '../assets/Banner Images/Danedar-A2-Ghee-Banner.webp';
 import gheeJaggeryBanner from '../assets/Banner Images/Ghee-Jaggery-Purity-Banner.webp';
+import stapleGrainsBanner from '../assets/Banner Images/Staple-Grains-Banner.webp';
+import ancientGrainsBanner from '../assets/Banner Images/Ancient-Grains-Millets-Banner.webp';
 // New Year 2027 mobile banners (3:4, 1080x1440):
 import mobileNewYearBanner from '../assets/Banner Images/Mobile view/New-Year-2027-Mobile-Banner.webp';
 import mobileNewYearOfferBanner from '../assets/Banner Images/Mobile view/New-Year-Festive-Offer-Mobile-Banner.webp';
 import mobileDanedarGheeBanner from '../assets/Banner Images/Mobile view/Danedar-A2-Ghee-Mobile-Banner.webp';
 import mobileGheeJaggeryBanner from '../assets/Banner Images/Mobile view/Ghee-Jaggery-Purity-Mobile-Banner-v2.webp';
+import mobileStapleGrainsBanner from '../assets/Banner Images/Mobile view/Staple-Grains-Mobile-Banner.webp';
+import mobileAncientGrainsBanner from '../assets/Banner Images/Mobile view/Ancient-Grains-Millets-Mobile-Banner.webp';
 import mobileRiceBanner from '../assets/Banner Images/Mobile view/resize_mobile_banner.webp';
 // Older mobile banners, paused for the New Year 2027 campaign:
 // import mobileGheeJaggeryBannerV1 from '../assets/Banner Images/Mobile view/Ghee-Jaggery-Purity-Mobile-Banner.webp';
@@ -247,11 +251,53 @@ function HeroCarousel({ onShopNow }) {
     </section>);
 }
 
+// Product row that shows 4 cards on desktop (2 on tablet, 1 on mobile); arrows page through the rest.
+const carouselArrowClass = 'absolute top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-brand-charcoal shadow-md transition hover:bg-brand-green hover:text-white active:bg-brand-green active:text-white focus-visible:bg-brand-green focus-visible:text-white disabled:pointer-events-none disabled:opacity-0';
+function ProductCarousel({ products, onAddToCart, label }) {
+  const trackRef = useRef(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+  const updateArrows = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    setCanPrev(track.scrollLeft > 4);
+    setCanNext(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+  };
+  useEffect(() => {
+    updateArrows();
+    window.addEventListener('resize', updateArrows);
+    return () => window.removeEventListener('resize', updateArrows);
+  }, [products.length]);
+  const scrollPage = direction => {
+    const track = trackRef.current;
+    if (track) track.scrollBy({ left: direction * track.clientWidth, behavior: 'smooth' });
+  };
+  return (
+    <div className="relative" role="region" aria-roledescription="carousel" aria-label={label}>
+      <div ref={trackRef} onScroll={updateArrows} className="scrollbar-hide flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2">
+        {products.map(product => (
+          <div key={product.id || product._id || product.slug} className="w-full shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)]">
+            <ProductCard product={product} onAddToCart={onAddToCart} />
+          </div>
+        ))}
+      </div>
+      <button type="button" onClick={() => scrollPage(-1)} disabled={!canPrev} aria-label={`Previous ${label}`} className={`${carouselArrowClass} left-1 min-[1460px]:-left-6`}>
+        <ChevronLeft size={26} />
+      </button>
+      <button type="button" onClick={() => scrollPage(1)} disabled={!canNext} aria-label={`Next ${label}`} className={`${carouselArrowClass} right-1 min-[1460px]:-right-6`}>
+        <ChevronRight size={26} />
+      </button>
+    </div>
+  );
+}
+
 const HOME_BANNERS = [
   { src: newYearBanner, alt: 'Happy New Year 2027 from Earth Mitra Farmers: A2 cultured cow ghee and jaggery powder', href: '/products' },
   { src: newYearOfferBanner, alt: 'New Year 2027 special: pure start, festive offer on A2 cow ghee and unrefined jaggery', href: '/collections/combo-deals' },
   { src: danedarGheeBanner, alt: 'Danedar A2 cultured cow ghee: lactose and casein free, rich in nutrition', href: '/products' },
   { src: gheeJaggeryBanner, alt: 'Pure A2 cow ghee and unrefined jaggery: farm-fresh purity', href: '/products' },
+  { src: stapleGrainsBanner, alt: "India's staple grains: khapli wheat, bajra, amaranth, makka, sesame and jowar, 100% natural and farmer direct", href: categoryLink('Millets & Whole Grains', 'Whole Grains (1 & 5 kg)') },
+  { src: ancientGrainsBanner, alt: "India's ancient grains: ragi, browntop, barnyard, proso, foxtail, little and kodo millets and quinoa, farmer direct", href: categoryLink('Millets & Whole Grains', 'Millets (1 & 5 kg)') },
   { src: vikasBanner, alt: 'Stock up on certified organic goodness', href: '/products' },
   // Older banners, paused for the New Year 2027 campaign:
   // { src: newYearBannerV1, alt: 'Happy New Year 2027 from Earth Mitra Farmers (first version)', href: '/products' },
@@ -268,6 +314,8 @@ const MOBILE_BANNERS = [
   { src: mobileNewYearOfferBanner, alt: 'New Year 2027 special: pure start, festive offer on A2 cow ghee and unrefined jaggery', href: '/collections/combo-deals' },
   { src: mobileDanedarGheeBanner, alt: 'Danedar A2 cultured cow ghee: lactose and casein free, rich in nutrition', href: '/products' },
   { src: mobileGheeJaggeryBanner, alt: 'Pure A2 cow ghee and unrefined jaggery cubes: farm-fresh purity', href: '/products' },
+  { src: mobileStapleGrainsBanner, alt: "India's staple grains: khapli wheat, bajra, amaranth, makka, sesame and jowar, 100% natural and farmer direct", href: categoryLink('Millets & Whole Grains', 'Whole Grains (1 & 5 kg)') },
+  { src: mobileAncientGrainsBanner, alt: "India's ancient grains: ragi, browntop, barnyard, proso, foxtail, little and kodo millets and quinoa, farmer direct", href: categoryLink('Millets & Whole Grains', 'Millets (1 & 5 kg)') },
   { src: mobileRiceBanner, alt: 'Long grain, aged and aromatic organic rice', href: '/collections/atta-rice-dal' },
   // Older banners, paused for the New Year 2027 campaign:
   // { src: mobileGheeJaggeryBannerV1, alt: 'Pure A2 cow ghee and unrefined jaggery: farm-fresh purity', href: '/products' },
@@ -514,9 +562,7 @@ export default function HomePage() {
           </div>
           {bestsellersLoading ? <ProductGridSkeleton home label="Loading bestseller products…" />
             : bestsellersError ? <p role="alert" className="py-8 text-center text-sm text-red-700">{bestsellersError}</p>
-              : bestsellers.length ? <div className="grid justify-center gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 330px))' }}>
-                {bestsellers.map((p) => (<ProductCard key={p.id || p._id || p.slug} product={p} onAddToCart={addToCart}/>))}
-              </div>
+              : bestsellers.length ? <ProductCarousel products={bestsellers} onAddToCart={addToCart} label="bestsellers" />
                 : <p className="py-8 text-center text-sm text-gray-500">Add products to your active “Bestsellers” collection to show them here.</p>}
           <div className="text-center mt-10">
             <Link to="/products" className="inline-block border-2 border-brand-green text-brand-green font-bold px-8 py-3 rounded-full hover:bg-brand-green hover:text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:bg-brand-green focus-visible:text-white">

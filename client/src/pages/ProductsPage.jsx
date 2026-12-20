@@ -34,7 +34,7 @@ export default function ProductsPage() {
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
     const [sortBy, setSortBy] = useState('Featured');
-    const [priceRange, setPriceRange] = useState([0, 1000]);
+    const [priceRange, setPriceRange] = useState([0, 2000]);
     useEffect(() => { setPage(1); }, [selectedCategory, subcategory, search]);
     useEffect(() => {
         let active = true;
@@ -132,7 +132,7 @@ export default function ProductsPage() {
                   <span>—</span>
                   <span>₹{priceRange[1]}</span>
                 </div>
-                <input type="range" min={0} max={1000} step={50} value={priceRange[1]} onChange={e => { setPriceRange([priceRange[0], Number(e.target.value)]); setPage(1); }} className="w-full accent-brand-green"/>
+                <input type="range" min={0} max={2000} step={50} value={priceRange[1]} onChange={e => { setPriceRange([priceRange[0], Number(e.target.value)]); setPage(1); }} className="w-full accent-brand-green"/>
               </div>
 
               {/* Tags */}
@@ -169,7 +169,7 @@ export default function ProductsPage() {
             {!loading && !loadError && filtered.length === 0 && (<div className="text-center py-20 text-gray-400">
                 <div className="text-5xl mb-4">🌿</div>
                 <p className="font-medium">No products match your filters</p>
-                <button onClick={() => { setSelectedCategory('All'); setPriceRange([0, 1000]); setPage(1); }} className="mt-4 text-sm text-brand-green underline hover:text-brand-green-dark focus-visible:text-brand-green-dark">Clear filters</button>
+                <button onClick={() => { setSelectedCategory('All'); setPriceRange([0, 2000]); setPage(1); }} className="mt-4 text-sm text-brand-green underline hover:text-brand-green-dark focus-visible:text-brand-green-dark">Clear filters</button>
               </div>)}
             {totalPages > 1 && <div className="flex justify-center items-center gap-4 mt-8"><button disabled={page <= 1} onClick={() => setPage(value => value - 1)} className="text-sm text-brand-green disabled:text-gray-300 hover:text-brand-green-dark focus-visible:text-brand-green-dark">Previous</button><span className="text-xs text-gray-500">Page {page} of {totalPages}</span><button disabled={page >= totalPages} onClick={() => setPage(value => value + 1)} className="text-sm text-brand-green disabled:text-gray-300 hover:text-brand-green-dark focus-visible:text-brand-green-dark">Next</button></div>}
           </div>
