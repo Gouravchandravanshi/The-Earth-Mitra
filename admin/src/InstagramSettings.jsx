@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Instagram, RefreshCw } from 'lucide-react'
-import { useListQuery, useSendMutation } from './store.js'
+import { apiBaseUrl, useListQuery, useSendMutation } from './store.js'
 import { Badge, Btn, Card, Head, Loading } from './ui.jsx'
 
 export default function InstagramSettings() {
@@ -11,7 +11,10 @@ export default function InstagramSettings() {
   if (isLoading) return <Loading label="Checking Instagram connection…" />
   let publicOrigin = ''
   try { const url = new URL(data?.redirectUri); if (url.protocol === 'https:') publicOrigin = url.origin } catch { /* Incomplete configuration is displayed below. */ }
-  const correctOrigin = publicOrigin === window.location.origin
+  // The OAuth cookie is issued by the API host, so connecting works when either this
+  // page or the API it calls lives on the callback origin.
+  const apiOrigin = new URL(apiBaseUrl, window.location.href).origin
+  const correctOrigin = publicOrigin === window.location.origin || publicOrigin === apiOrigin
   async function connect() {
     setMessage('')
     try {

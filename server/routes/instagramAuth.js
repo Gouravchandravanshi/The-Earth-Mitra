@@ -31,8 +31,11 @@ function createRouter({ Connection = InstagramConnection, Attempt = InstagramOAu
 
   router.post('/connect', ...auth, wrap(async (req, res) => {
     const config = service.configuration(env);
-    // A host-scoped OAuth cookie must be issued on the callback's hostname.
-    if (req.body?.origin !== config.publicOrigin) throw oauth.fail(`Open the admin on ${config.publicOrigin}/admin/settings/instagram before connecting.`, 409);
+    // A host-scoped OAuth cookie must be issued on the callback's hostname. That holds
+    // when the admin is served from the callback origin (same-origin proxy), or when
+    // the admin calls this API directly on the callback host (e.g. api.<domain>).
+    const callbackHost = new URL(config.redirectUri).host;
+    if (req.body?.origin !== config.publicOrigin && req.get('host') !== callbackHost) throw oauth.fail(`Open the admin on ${config.publicOrigin}/admin/settings/instagram before connecting.`, 409);
     const state = crypto.randomBytes(32).toString('hex'), browser = crypto.randomBytes(32).toString('hex');
     await Attempt.create({ _id: oauth.hash(state), browserHash: oauth.hash(browser), adminId: req.user._id,
       redirectUri: config.redirectUri, appId: config.appId, configId: config.configId, expiresAt: new Date(Date.now() + cookieOptions.maxAge) });

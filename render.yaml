@@ -1,0 +1,73 @@
+# Render Blueprint for the Earth Mitra backend API (server/).
+# The storefront (client/) and admin (admin/) deploy separately to Cloudflare Pages.
+# Secrets use `sync: false`: Render asks for their values when the Blueprint is created.
+services:
+  - type: web
+    name: earth-mitra-api
+    runtime: node
+    plan: starter
+    region: singapore
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    domains:
+      - api.theearthmitrafarmers.com
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        value: https://theearthmitrafarmers.com
+      - key: CLIENT_URLS
+        value: https://www.theearthmitrafarmers.com,https://admin.theearthmitrafarmers.com
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: SHIPROCKET_EMAIL
+        sync: false
+      - key: SHIPROCKET_PASSWORD
+        sync: false
+      - key: SHIPROCKET_WEBHOOK_KEY
+        sync: false
+      - key: SHIPROCKET_CHECKOUT_CHECK_ENABLED
+        value: "true"
+      - key: PUBLIC_DELIVERY_CHECK_WEIGHT_KG
+        sync: false
+      - key: BUSINESS_NAME
+        sync: false
+      - key: INSTAGRAM_ACCOUNT_ID
+        sync: false
+      - key: INSTAGRAM_ACCESS_TOKEN
+        sync: false
+      - key: INSTAGRAM_API_VERSION
+        sync: false
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: META_LOGIN_CONFIG_ID
+        sync: false
+      - key: META_GRAPH_VERSION
+        sync: false
+      - key: INSTAGRAM_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: INSTAGRAM_REDIRECT_URI
+        value: https://api.theearthmitrafarmers.com/api/auth/instagram/callback

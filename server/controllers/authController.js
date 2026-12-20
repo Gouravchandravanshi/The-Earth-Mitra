@@ -213,7 +213,13 @@ const verifyEmailOtp = async (req, res) => {
 };
 
 const logout = async (req, res) => {
-  res.cookie("token", "", { maxAge: 0 });
+  // Match the attributes used when the cookie was set so browsers replace it.
+  res.cookie("token", "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 0,
+  });
   res.json({ message: "Logged out successfully" });
 };
 
