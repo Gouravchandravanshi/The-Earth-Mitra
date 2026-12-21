@@ -53,6 +53,13 @@ test('provider application errors in HTTP 200 are rejected', async () => {
   const client = createShiprocketClient(async url => response(200, url.endsWith('/auth/login') ? { token: 'secret' } : { status_code: 422, message: 'private-password', errors: { x: 'bad' } }), { SHIPROCKET_EMAIL: 'x', SHIPROCKET_PASSWORD: 'y' });
   await assert.rejects(client('POST', '/orders/create/adhoc', {}), e => e.status === 502 && !e.message.includes('private-password'));
 });
+test('a rejected login pauses further logins so bad credentials cannot keep the API user locked', async () => {
+  let logins = 0;
+  const client = createShiprocketClient(async url => { if (url.endsWith('/auth/login')) { logins++; return response(403, { message: 'User blocked', status_code: 403 }); } return response(200, {}); }, { SHIPROCKET_EMAIL: 'x', SHIPROCKET_PASSWORD: 'private-password' });
+  await assert.rejects(client('GET', '/orders'), e => e.status === 503 && /blocked/.test(e.message) && !e.message.includes('private-password'));
+  await assert.rejects(client('GET', '/orders'), e => e.status === 503 && /paused/.test(e.message));
+  assert.equal(logins, 1);
+});
 test('tracking treats RTO separately and never marks COD payment as paid', () => {
   assert.equal(statusFor(7), 'delivered'); assert.equal(statusFor(10), null); assert.equal(statusFor(18), 'shipped');
   assert.equal(parseDate('10 11 2026 12:30:00').toISOString(), '2026-11-10T07:00:00.000Z');

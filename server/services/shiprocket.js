@@ -4,17 +4,29 @@ const pinPattern = /^[1-9][0-9]{5}$/;
 
 // Tokens stay on the server, shared by concurrent requests, and are never logged.
 function createShiprocketClient(fetcher = (...args) => fetch(...args), env = process.env) {
-  let token, expires = 0, login;
+  let token, expires = 0, login, loginFailure = null;
   async function request(method, path, body, params, retry = true) {
     if (!env.SHIPROCKET_EMAIL || !env.SHIPROCKET_PASSWORD) throw fail('Shiprocket credentials are not configured on the server.', 503);
     if (!token || Date.now() >= expires) {
+      // A rejected login is not retried for a while: every attempt with bad credentials
+      // counts toward Shiprocket's lockout, and storefront delivery checks would otherwise
+      // keep the API user blocked. Restarting the server (e.g. a redeploy) clears this.
+      if (loginFailure && Date.now() < loginFailure.until) throw fail(loginFailure.message, 503);
       if (!login) login = (async () => {
         const response = await fetcher(`${BASE_URL}/auth/login`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: env.SHIPROCKET_EMAIL, password: env.SHIPROCKET_PASSWORD }), signal: AbortSignal.timeout(25000),
         });
-        const data = await response.json();
-        if (!response.ok || !data.token) throw fail('Shiprocket login failed. Check the API user credentials in server/.env.', 503);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.token) {
+          const reason = response.status === 403 ? 'the API user is blocked or not allowed (too many failed logins blocks it for a while)'
+            : response.status === 401 || response.status === 400 ? 'the API user email or password is wrong'
+            : `Shiprocket answered HTTP ${response.status}`;
+          const message = `Shiprocket login failed: ${reason}. Further login attempts are paused for 15 minutes.`;
+          loginFailure = { message, until: Date.now() + 15 * 60000 };
+          throw fail(message, 503);
+        }
+        loginFailure = null;
         token = data.token; expires = Date.now() + 8 * 86400000;
       })().finally(() => { login = null; });
       try { await login; } catch (error) { throw error.status ? error : fail('Unable to connect to Shiprocket authentication.', 503); }
