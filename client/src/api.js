@@ -108,6 +108,14 @@ export async function phoneTestLogin(phone, otp) {
   return request("/auth/phone-test-login", { method: "POST", body: JSON.stringify({ phone, otp }) });
 }
 
+export async function requestPhoneOtp(phone) {
+  return request("/auth/phone-otp/request", { method: "POST", body: JSON.stringify({ phone }) });
+}
+
+export async function verifyPhoneOtp(phone, otp) {
+  return request("/auth/phone-otp/verify", { method: "POST", body: JSON.stringify({ phone, otp }) });
+}
+
 export async function requestEmailOtp(email) {
   return request("/auth/email-otp/request", { method: "POST", body: JSON.stringify({ email }) });
 }

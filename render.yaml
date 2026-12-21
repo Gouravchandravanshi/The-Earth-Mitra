@@ -71,3 +71,12 @@ services:
         sync: false
       - key: INSTAGRAM_REDIRECT_URI
         value: https://api.theearthmitrafarmers.com/api/auth/instagram/callback
+      # WhatsApp Cloud API sign-in codes (customer login). Values come from Meta.
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_OTP_TEMPLATE
+        value: login_otp
+      - key: WHATSAPP_OTP_LANGUAGE
+        value: en

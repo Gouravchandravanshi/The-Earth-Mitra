@@ -53,3 +53,4 @@ registered at Hostinger). Then add in Cloudflare DNS:
 - Meta app: register `https://api.theearthmitrafarmers.com/api/auth/instagram/callback` as the redirect URL, then use Admin → Instagram → Connect.
 - Resend: the sending domain `theearthmitrafarmers.com` must be verified (DNS records in Cloudflare).
 - Razorpay: switch to live keys when ready and add the domain in the Razorpay dashboard if required.
+- WhatsApp sign-in codes: in the Meta app add the WhatsApp use case, register the business number, and get an **authentication** template named `login_otp` (language English, copy-code button) approved. Create a System User in Meta Business with `whatsapp_business_messaging` permission and generate a permanent token. In Render set `WHATSAPP_PHONE_NUMBER_ID` (the number's ID, not the phone number) and `WHATSAPP_ACCESS_TOKEN`. Until both are set, the WhatsApp tab answers "use email" and email sign-in keeps working.

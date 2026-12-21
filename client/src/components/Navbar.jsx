@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ChevronDown, ChevronLeft, ChevronRight, Menu, Search, X } from 'lucide-react';
 import { PDF_CATEGORIES, categoryPath } from '../data/categories';
-import { phoneTestLogin, requestEmailOtp, verifyEmailOtp } from '../api';
+import { requestPhoneOtp, verifyPhoneOtp, requestEmailOtp, verifyEmailOtp } from '../api';
 import BrandLogo from './BrandLogo';
 const HEADER_CATEGORIES = PDF_CATEGORIES.filter(category => ![
     'Wellness', 'Dals & Pulses', 'Salt & Spices', 'Nuts & Seeds',
@@ -51,12 +51,23 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
     }, [loginOpen]);
     function openLogin() { setLoginOpen(true); setLoginStep('email'); setPhone(''); setEmail(''); setOtp(['', '', '', '', '', '']); setAuthMessage(''); setFeatureSlide(0); }
     function closeLogin() { setLoginOpen(false); }
-    function handlePhoneSubmit(e) {
+    async function handlePhoneSubmit(e) {
         e.preventDefault();
-        if (!phone.trim()) return;
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+            setAuthMessage('Enter a valid 10-digit mobile number.');
+            return;
+        }
+        setAuthBusy(true);
         setAuthMessage('');
-        setOtp(['', '', '', '']);
-        setLoginStep('phone-otp');
+        try {
+            await requestPhoneOtp(phone);
+            setOtp(['', '', '', '', '', '']);
+            setLoginStep('phone-otp');
+        } catch (error) {
+            setAuthMessage(error.message);
+        } finally {
+            setAuthBusy(false);
+        }
     }
     async function handleEmailSubmit(e) {
         e.preventDefault();
@@ -86,12 +97,8 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
     async function handleVerify(e) {
         e.preventDefault();
         const code = otp.join('');
-        if (loginStep === 'email-otp' && code.length !== 6) {
-            setAuthMessage('Enter the six-digit code sent to your email.');
-            return;
-        }
-        if (loginStep === 'phone-otp' && !code) {
-            setAuthMessage('Enter any OTP to continue in test mode.');
+        if (code.length !== 6) {
+            setAuthMessage(loginStep === 'email-otp' ? 'Enter the six-digit code sent to your email.' : 'Enter the six-digit code sent on WhatsApp.');
             return;
         }
         setAuthBusy(true);
@@ -99,7 +106,7 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
         try {
             const signedInUser = loginStep === 'email-otp'
                 ? await verifyEmailOtp(email.trim(), code)
-                : await phoneTestLogin(`+91${phone}`, code);
+                : await verifyPhoneOtp(phone, code);
             onLogin?.(signedInUser);
             closeLogin();
             navigate('/pages/account');
@@ -335,7 +342,7 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
                   <h2 className="text-2xl font-bold text-brand-charcoal mb-5 text-center">Login here!</h2>
                   <div className="flex rounded-lg bg-gray-100 p-1 mb-5">
                     <button type="button" onClick={() => { setLoginStep('email'); setAuthMessage(''); }} className={`flex-1 py-2 text-sm rounded-md ${loginStep === 'email' ? 'bg-white shadow font-semibold' : 'text-gray-500'}`}>Email OTP</button>
-                    <button type="button" onClick={() => { setLoginStep('phone'); setAuthMessage(''); }} className={`flex-1 py-2 text-sm rounded-md ${loginStep === 'phone' ? 'bg-white shadow font-semibold' : 'text-gray-500'}`}>Phone test login</button>
+                    <button type="button" onClick={() => { setLoginStep('phone'); setAuthMessage(''); }} className={`flex-1 py-2 text-sm rounded-md ${loginStep === 'phone' ? 'bg-white shadow font-semibold' : 'text-gray-500'}`}>WhatsApp OTP</button>
                   </div>
                   {loginStep === 'email' ? <form onSubmit={handleEmailSubmit} className="space-y-4">
                     <input type="email" autoFocus autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your email" className="w-full border border-gray-300 rounded-lg px-3 py-3 text-sm outline-none focus:border-brand-green" required/>
@@ -344,28 +351,28 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
                   </form> : <form onSubmit={handlePhoneSubmit} className="space-y-4">
                     <div className="flex border border-gray-300 rounded-lg overflow-hidden focus-within:border-brand-green">
                       <span className="px-3 py-3 text-sm border-r border-gray-300">+91</span>
-                      <input type="tel" autoFocus value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, ''))} placeholder="Enter Mobile Number" className="flex-1 px-3 py-3 text-sm outline-none" required/>
+                      <input type="tel" autoFocus autoComplete="tel-national" inputMode="numeric" maxLength={10} value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="Enter Mobile Number" className="flex-1 px-3 py-3 text-sm outline-none" required/>
                     </div>
-                    <button type="submit" className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg text-sm hover:bg-brand-green-dark focus-visible:bg-brand-green-dark">Continue</button>
-                    <p className="text-center text-xs text-amber-700">Test login: any number and any OTP work.</p>
+                    <button type="submit" disabled={authBusy} className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg text-sm disabled:opacity-60 hover:bg-brand-green-dark focus-visible:bg-brand-green-dark">{authBusy ? 'Sending code...' : 'Send WhatsApp code'}</button>
+                    <p className="text-center text-xs text-gray-500">We will send a one-time sign-in code to this number on WhatsApp.</p>
                   </form>}
                   {authMessage && <p role="alert" className="text-xs text-red-600 mt-3">{authMessage}</p>}
                 </>) : (<>
                   <h2 className="text-2xl font-bold text-brand-charcoal mb-2 text-center">OTP Verification</h2>
                   <p className="text-sm text-gray-500 text-center mb-6">
-                    {loginStep === 'email-otp' ? <>Enter the code sent to <strong className="text-brand-charcoal">{email}</strong></> : <>Enter any code for <strong className="text-brand-charcoal">+91 {phone}</strong></>}{' '}
+                    {loginStep === 'email-otp' ? <>Enter the code sent to <strong className="text-brand-charcoal">{email}</strong></> : <>Enter the WhatsApp code sent to <strong className="text-brand-charcoal">+91 {phone}</strong></>}{' '}
                     <button type="button" onClick={() => { setLoginStep(loginStep === 'email-otp' ? 'email' : 'phone'); setAuthMessage(''); }} className="text-brand-green hover:text-brand-green-dark focus-visible:text-brand-green-dark">Edit</button>
                   </p>
                   <form onSubmit={handleVerify} className="space-y-5">
                     <div className="flex gap-2 justify-center">
-                      {otp.slice(0, loginStep === 'email-otp' ? 6 : 4).map((digit, i) => (<input key={i} id={`otp-${i}`} type="text" inputMode="numeric" maxLength={1} value={digit} onChange={e => handleOtpChange(i, e.target.value)} onKeyDown={e => {
+                      {otp.map((digit, i) => (<input key={i} id={`otp-${i}`} type="text" inputMode="numeric" maxLength={1} value={digit} onChange={e => handleOtpChange(i, e.target.value)} onKeyDown={e => {
                         if (e.key === 'Backspace' && !otp[i] && i > 0)
                             document.getElementById(`otp-${i - 1}`)?.focus();
                     }} className="w-12 h-14 text-center text-xl font-bold border-2 border-gray-200 rounded-xl outline-none focus:border-brand-green transition-colors" autoFocus={i === 0}/>))}
                     </div>
                     <button type="submit" disabled={authBusy} className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg text-sm hover:bg-brand-green-dark transition-colors disabled:opacity-60 focus-visible:bg-brand-green-dark">{authBusy ? 'Signing in...' : 'Verify'}</button>
                     {authMessage && <p role="alert" className="text-xs text-red-600">{authMessage}</p>}
-                    {loginStep === 'email-otp' && <button type="button" disabled={authBusy} onClick={handleEmailSubmit} className="w-full text-sm text-brand-green disabled:opacity-60 hover:text-brand-green-dark focus-visible:text-brand-green-dark">Resend code</button>}
+                    <button type="button" disabled={authBusy} onClick={loginStep === 'email-otp' ? handleEmailSubmit : handlePhoneSubmit} className="w-full text-sm text-brand-green disabled:opacity-60 hover:text-brand-green-dark focus-visible:text-brand-green-dark">Resend code</button>
                   </form>
                 </>)}
             </div>

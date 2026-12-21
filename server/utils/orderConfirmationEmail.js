@@ -1,4 +1,5 @@
 const Order = require("../models/Order");
+const { isPhonePlaceholderEmail } = require("./phoneIdentity");
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -39,6 +40,11 @@ async function sendOrderConfirmationEmail(orderId) {
     order = await Order.findById(orderId).populate("user", "email");
     if (!order) return { sent: false };
     const recipient = order.guestEmail || order.user?.email;
+    // WhatsApp sign-in customers only have a placeholder address that receives no mail.
+    if (isPhonePlaceholderEmail(recipient)) {
+      await Order.updateOne({ _id: orderId }, { $set: { confirmationEmailStatus: "failed" } });
+      return { sent: false };
+    }
     if (!recipient) {
       await Order.updateOne({ _id: orderId }, { $set: { confirmationEmailStatus: "failed" } });
       console.error("Order confirmation email skipped: order has no customer email");
