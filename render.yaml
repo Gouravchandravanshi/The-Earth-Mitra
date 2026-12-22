@@ -12,6 +12,15 @@ services:
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
+    # Only rebuild the API when server code changes. Paths are relative to the
+    # repo root. Docs and tests do not affect the running server, so changes
+    # that touch only them skip the build. Manual deploys ignore this filter.
+    buildFilter:
+      paths:
+        - server/**
+      ignoredPaths:
+        - server/**/*.md
+        - server/tests/**
     domains:
       - api.theearthmitrafarmers.com
     envVars:
