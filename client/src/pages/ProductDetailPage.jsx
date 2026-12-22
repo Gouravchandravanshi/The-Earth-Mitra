@@ -212,7 +212,7 @@ export default function ProductDetailPage() {
 
   function addQuantity(andCheckout = false) {
     if (!selectedProduct || selectedProduct.availability?.inStock === false) return;
-    addToCart(selectedProduct, quantity);
+    addToCart(selectedProduct, quantity, { track: andCheckout ? 'buy_now' : 'add_to_cart' });
     if (andCheckout) navigate('/checkout');
   }
 

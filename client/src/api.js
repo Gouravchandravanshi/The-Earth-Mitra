@@ -47,6 +47,45 @@ export function toDisplayProduct(product) {
   return withVariant(displayProduct, defaultVariant(displayProduct));
 }
 
+function storedId(storage, key) {
+  try {
+    let id = storage.getItem(key);
+    if (!id) {
+      id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      storage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return null; // Storage blocked (private mode etc.): skip tracking.
+  }
+}
+
+// Anonymous page-view tracking for the admin traffic dashboard. Never blocks
+// or breaks the page: failures are ignored.
+function sendAnalytics(body) {
+  try {
+    const visitorId = storedId(window.localStorage, 'em_vid');
+    const sessionId = storedId(window.sessionStorage, 'em_sid');
+    if (!visitorId || !sessionId) return;
+    fetch(`${API_BASE_URL}/analytics/pageview`, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...body, visitorId, sessionId }),
+    }).catch(() => {});
+  } catch { /* analytics must never break the store */ }
+}
+
+export function trackPageView(path) {
+  sendAnalytics({ path, referrer: document.referrer });
+}
+
+// type: 'add_to_cart' or 'buy_now'
+export function trackProductClick(type, productSlug) {
+  if (!productSlug) return;
+  sendAnalytics({ type, product: productSlug, path: window.location.pathname });
+}
+
 export function getCollections() {
   return request("/collections");
 }

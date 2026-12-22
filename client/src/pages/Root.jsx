@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { getCurrentUser, logoutUser } from '../api';
+import { getCurrentUser, logoutUser, trackPageView, trackProductClick } from '../api';
 export default function Root() {
     const [cartItems, setCartItems] = useState([]);
     const [user, setUser] = useState(null);
@@ -17,7 +17,8 @@ export default function Root() {
         });
         return () => { active = false; };
     }, []);
-    function addToCart(product, quantity = 1) {
+    function addToCart(product, quantity = 1, { track = 'add_to_cart' } = {}) {
+        trackProductClick(track, product?.slug);
         setCartItems(prev => {
             const key = cartItemKey(product);
             const limit = Math.min(product.stock ?? 100, 100);
@@ -45,6 +46,14 @@ export default function Root() {
     }
     const ctx = { addToCart, cartItems, clearCart, user, login, logout };
     const { pathname } = useLocation();
+    const lastTrackedRef = useRef({ path: '', at: 0 });
+    useEffect(() => {
+        // StrictMode runs effects twice in development; count a path once per 2s.
+        const now = Date.now();
+        if (lastTrackedRef.current.path === pathname && now - lastTrackedRef.current.at < 2000) return;
+        lastTrackedRef.current = { path: pathname, at: now };
+        trackPageView(pathname);
+    }, [pathname]);
     // ADDED (new flow): checkout page has its own minimal header, so hide the main Navbar/Footer there
     const isCheckout = pathname === '/checkout';
     return (<div className="min-h-screen flex flex-col bg-white" style={{ fontFamily: 'Poppins, sans-serif' }}>

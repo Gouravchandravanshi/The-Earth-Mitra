@@ -6,6 +6,7 @@ import { Btn, Head, Card, Field, Fields, Modal, Table, Loading } from './ui.jsx'
 import { useDispatch } from 'react-redux'
 import { settings, dash, lists } from './data.js'
 import { useListQuery, useSendMutation, setUser } from './store.js'
+import TrafficAnalytics from './TrafficAnalytics.jsx'
 
 const leaves = [[55, 50, -18, 164], [276, 235, 32, 179], [55, 340, -18, 164], [276, 525, 32, 179], [55, 630, -18, 164], [276, 815, 32, 179]]
 const IField = ({ l, I, ...p }) => (
@@ -106,6 +107,7 @@ export function LiveDashboard() {
       <Card title="Recent orders"><Table cols={['Order', 'Customer', 'Total', 'Payment', 'Status']} rows={(data?.recentOrders || []).map(order => ['#' + order._id.slice(-6), order.user?.name || order.user?.email || order.guestName || order.guestEmail || 'Guest customer', `₹${Number(order.totalAmount || 0).toLocaleString('en-IN')}`, order.paymentInfo?.status || 'pending', order.status])} />{!isLoading && !data?.recentOrders?.length && <p className="p-5 text-sm text-mute">No orders yet.</p>}</Card>
       <Card title="Low-stock products"><Table cols={['Product', 'SKU', 'Stock']} rows={(data?.lowStockProducts || []).map(product => [product.name, product.sku || '—', product.stock])} />{!isLoading && !data?.lowStockProducts?.length && <p className="p-5 text-sm text-mute">No low-stock products.</p>}<p className="px-5 pb-5 text-xs text-mute">Low stock threshold: 10 units</p></Card>
     </div>}
+    <TrafficAnalytics />
   </div>
 }
 

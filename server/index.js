@@ -71,25 +71,40 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/admin/shipping", require("./routes/shippingRoutes"));
 app.use("/api/delivery", require("./routes/deliveryRoutes"));
 app.use("/api/webhooks", require("./routes/courierWebhookRoutes"));
+app.use("/api/analytics", require("./routes/analyticsRoutes"));
 app.use("/api/admin", adminRoutes);
 app.use("/api/reviews", adminReviewRoutes);
 app.use("/api/products/:id/reviews", reviewRoutes);
 
 const PORT = process.env.PORT || 5000;
 
-async function startServer() {
-  try {
-    await connectDB();
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (error) {
-    const message = String(error.message || "Unknown MongoDB connection error")
-      .replace(/(mongodb(?:\+srv)?:\/\/)[^@\s]+@/gi, "$1[credentials-redacted]@");
-    console.error(`Backend startup failed: ${message}`);
-    console.error("Check MONGO_URI, Atlas Network Access/IP allowlist, and your network connection.");
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// MongoDB often fails the first attempt right after the PC wakes up or VS Code
+// auto-starts the server before Wi-Fi/DNS is ready. Keep retrying instead of
+// exiting, so the server comes up by itself once the network is available.
+async function startServer({ retryDelayMs = 5000, maxRetryDelayMs = 30000 } = {}) {
+  if (!process.env.MONGO_URI) {
+    console.error("Backend startup failed: MONGO_URI is missing in server/.env");
     process.exitCode = 1;
+    return;
   }
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await connectDB();
+      break;
+    } catch (error) {
+      const message = String(error.message || "Unknown MongoDB connection error")
+        .replace(/(mongodb(?:\+srv)?:\/\/)[^@\s]+@/gi, "$1[credentials-redacted]@");
+      const delay = Math.min(retryDelayMs * attempt, maxRetryDelayMs);
+      console.error(`MongoDB connection attempt ${attempt} failed: ${message}`);
+      console.error(`Retrying in ${Math.round(delay / 1000)}s. If this keeps failing, check MONGO_URI, Atlas Network Access/IP allowlist, and your internet.`);
+      await wait(delay);
+    }
+  }
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 }
 
 if (require.main === module) startServer();
