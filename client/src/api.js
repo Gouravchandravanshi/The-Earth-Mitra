@@ -70,6 +70,7 @@ function sendAnalytics(body) {
     fetch(`${API_BASE_URL}/analytics/pageview`, {
       method: 'POST',
       keepalive: true,
+      credentials: 'include', // lets the server recognise a signed-in customer
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...body, visitorId, sessionId }),
     }).catch(() => {});
@@ -77,7 +78,9 @@ function sendAnalytics(body) {
 }
 
 export function trackPageView(path) {
-  sendAnalytics({ path, referrer: document.referrer });
+  const params = new URLSearchParams(window.location.search);
+  const utm = { source: params.get('utm_source') || '', medium: params.get('utm_medium') || '', campaign: params.get('utm_campaign') || '' };
+  sendAnalytics({ path, referrer: document.referrer, ...(utm.source ? { utm } : {}) });
 }
 
 // type: 'add_to_cart' or 'buy_now'

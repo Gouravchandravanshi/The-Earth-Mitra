@@ -10,6 +10,7 @@ import { Loading } from './ui.jsx'
 import { BillingPage, ShippingSettingsPage } from './ShippingPages.jsx'
 import InstagramSettings from './InstagramSettings.jsx'
 import InstagramAnalytics from './InstagramAnalytics.jsx'
+import { AnalyticsPage } from './TrafficAnalytics.jsx'
 
 function AdminGate() {
   const dispatch = useDispatch()
@@ -35,13 +36,14 @@ export default function App() {
         <Route path="blogs" element={<ManagedCatalog kind="blogs" />} />
         <Route path="recipes" element={<ManagedCatalog kind="recipes" />} />
         <Route path="banners" element={<ManagedCatalog kind="banners" />} />
-        {Object.entries(lists).filter(([p]) => !['products', 'collections', 'banners'].includes(p)).map(([p, c]) => <Route key={p} path={p} element={<ListPage c={c} />} />)}
+        {Object.entries(lists).filter(([p]) => !['products', 'collections', 'banners', 'analytics'].includes(p)).map(([p, c]) => <Route key={p} path={p} element={<ListPage c={c} />} />)}
         {Object.entries(forms).filter(([p]) => p !== 'products/new').map(([p, c]) => <Route key={p} path={p} element={<FormPage c={c} />} />)}
         <Route path="orders/:id" element={<OrderDetail />} />
         <Route path="billing" element={<BillingPage />} />
         <Route path="settings/shipping" element={<ShippingSettingsPage />} />
         <Route path="settings/instagram" element={<InstagramSettings />} />
         <Route path="instagram" element={<InstagramAnalytics />} />
+        <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="customers/:id" element={<Detail c={details.customer} />} />
         <Route path="settings" element={<Navigate to="/settings/general" replace />} />
         <Route path="settings/:tab" element={<Settings />} />

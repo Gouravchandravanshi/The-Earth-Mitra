@@ -66,3 +66,33 @@ test("missing visitor ids are rejected, not stored", async () => {
   await trackPageView(request({ path: "/" }, "Mozilla/5.0 Chrome/120"), res);
   assert.equal(res.statusCode, 400);
 });
+
+test("campaign tags are cleaned to safe lowercase text", () => {
+  const { cleanTag } = require("../controllers/analyticsController");
+  assert.equal(cleanTag("Instagram"), "instagram");
+  assert.equal(cleanTag("<script>diwali</script>"), "scriptdiwaliscript");
+  assert.equal(cleanTag(undefined), "");
+});
+
+test("signed-in admin browsing is not recorded", async () => {
+  const jwt = require("jsonwebtoken");
+  const User = require("../models/User");
+  const PageView = require("../models/PageView");
+  const originalSecret = process.env.JWT_SECRET;
+  const originalFind = User.findById, originalCreate = PageView.create;
+  process.env.JWT_SECRET = "test-secret";
+  let created = 0;
+  User.findById = () => ({ select: () => ({ lean: async () => ({ role: "admin" }) }) });
+  PageView.create = async () => { created += 1; };
+  try {
+    const res = createResponse();
+    const req = request({ path: "/", visitorId: "abcdefgh12", sessionId: "abcdefgh12" }, "Mozilla/5.0 Chrome/120");
+    req.cookies = { token: jwt.sign({ id: "507f1f77bcf86cd799439011" }, "test-secret") };
+    await trackPageView(req, res);
+    assert.equal(res.statusCode, 204);
+    assert.equal(created, 0);
+  } finally {
+    User.findById = originalFind; PageView.create = originalCreate;
+    if (originalSecret === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = originalSecret;
+  }
+});
