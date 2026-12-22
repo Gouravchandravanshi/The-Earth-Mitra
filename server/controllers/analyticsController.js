@@ -74,7 +74,8 @@ const trackPageView = async (req, res) => {
   const type = req.body?.type || "pageview";
   const cleanedPath = cleanPath(path);
   if (!ua || BOT_PATTERN.test(ua)) return res.status(204).end();
-  if (!EVENT_TYPES.has(type) || !cleanedPath || !ID_PATTERN.test(String(visitorId)) || !ID_PATTERN.test(String(sessionId))) {
+  const validId = (value) => typeof value === "string" && ID_PATTERN.test(value);
+  if (!EVENT_TYPES.has(type) || !cleanedPath || !validId(visitorId) || !validId(sessionId)) {
     return res.status(400).json({ message: "Invalid page view" });
   }
   const requestedProduct = String(req.body?.product || "").toLowerCase();

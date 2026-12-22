@@ -60,3 +60,9 @@ test("product click events need a valid product slug", async () => {
   await trackPageView(request({ type: "hack", path: "/", visitorId: "abcdefgh12", sessionId: "abcdefgh12" }, "Mozilla/5.0 Chrome/120"), unknown);
   assert.equal(unknown.statusCode, 400);
 });
+
+test("missing visitor ids are rejected, not stored", async () => {
+  const res = createResponse();
+  await trackPageView(request({ path: "/" }, "Mozilla/5.0 Chrome/120"), res);
+  assert.equal(res.statusCode, 400);
+});
