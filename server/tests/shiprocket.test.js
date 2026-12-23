@@ -66,3 +66,11 @@ test('tracking treats RTO separately and never marks COD payment as paid', () =>
   assert.equal(parseDate('bad'), null); assert.equal(safeUrl('javascript:alert(1)'), '');
 });
 module.exports = { fixture };
+
+test('a 403 login answer is reported as a wrong password or a block, whichever Shiprocket says', async () => {
+  const { createShiprocketClient } = require('../services/shiprocket');
+  const loginError = message => createShiprocketClient(async () => ({ ok: false, status: 403, json: async () => ({ message, status_code: 403 }) }),
+    { SHIPROCKET_EMAIL: 'api@example.com', SHIPROCKET_PASSWORD: 'fixture' })('GET', '/x').then(() => '', error => error.message);
+  assert.match(await loginError('Invalid email and password combination'), /email or password is wrong/);
+  assert.match(await loginError('User blocked due to too many failed login attempts.'), /blocked/);
+});

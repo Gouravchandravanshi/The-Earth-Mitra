@@ -19,8 +19,10 @@ function createShiprocketClient(fetcher = (...args) => fetch(...args), env = pro
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.token) {
-          const reason = response.status === 403 ? 'the API user is blocked or not allowed (too many failed logins blocks it for a while)'
-            : response.status === 401 || response.status === 400 ? 'the API user email or password is wrong'
+          // Shiprocket answers 403 for a wrong password as well as for a blocked user.
+          const wrongPassword = [400, 401].includes(response.status) || (response.status === 403 && /invalid email/i.test(String(data.message)));
+          const reason = wrongPassword ? 'the API user email or password is wrong'
+            : response.status === 403 ? 'the API user is blocked or not allowed (too many failed logins blocks it for a while)'
             : `Shiprocket answered HTTP ${response.status}`;
           const message = `Shiprocket login failed: ${reason}. Further login attempts are paused for 15 minutes.`;
           loginFailure = { message, until: Date.now() + 15 * 60000 };
