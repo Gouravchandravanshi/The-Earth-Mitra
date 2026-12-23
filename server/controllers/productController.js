@@ -4,6 +4,7 @@ const Category = require("../models/Category");
 const Collection = require("../models/Collection");
 const slugify = require("slugify");
 const { validateVariants } = require('../services/productVariants');
+const { buildNameSearch } = require('../services/productSearch');
 const { uploadToCloudinary, deleteFromCloudinary } = require("../utils/cloudinary");
 
 const editableFields = [
@@ -106,7 +107,7 @@ const getAllProducts = async (req, res) => {
     }
     if (category && !validObjectId(category)) return invalid(res, "category must be a valid id");
     const query = {};
-    if (search) query.name = { $regex: String(search).slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+    Object.assign(query, buildNameSearch(search));
     if (category) query.category = category;
     if (minPrice !== undefined || maxPrice !== undefined) {
       query.price = {};

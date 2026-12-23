@@ -1,11 +1,12 @@
 import { cartItemKey } from '../utils/productVariants';
 import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ChevronDown, ChevronLeft, ChevronRight, Menu, Search, X } from 'lucide-react';
 import { PDF_CATEGORIES, categoryPath } from '../data/categories';
 import { requestPhoneOtp, verifyPhoneOtp, requestEmailOtp, verifyEmailOtp } from '../api';
 import BrandLogo from './BrandLogo';
+import SearchOverlay from './SearchOverlay';
 const HEADER_CATEGORIES = PDF_CATEGORIES.filter(category => ![
     'Wellness', 'Dals & Pulses', 'Salt & Spices', 'Nuts & Seeds',
 ].includes(category.name));
@@ -27,7 +28,7 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
     const [accountOpen, setAccountOpen] = useState(false);
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [mobileCategory, setMobileCategory] = useState(null);
-    const [searchQuery, setSearchQuery] = useState('');
+    const closeSearch = useCallback(() => setSearchOpen(false), []);
     const navigate = useNavigate();
     const [loginStep, setLoginStep] = useState('email');
     const [phone, setPhone] = useState('');
@@ -380,23 +381,7 @@ export default function Navbar({ cartItems, onRemoveCart, user, onLogin, onLogou
         </div>)}
 
       {/* ═══ SEARCH OVERLAY ════════════════════════════════ */}
-      {searchOpen && (<div className="fixed inset-0 z-50 bg-white/96 backdrop-blur-sm flex flex-col">
-          <div className="max-w-3xl mx-auto w-full px-4 pt-8">
-            <div className="flex items-center justify-between mb-6">
-              <span className="text-sm text-gray-500 tracking-widest uppercase">Switch to Purity, Switch to Organic</span>
-              <button onClick={() => setSearchOpen(false)} className="text-gray-400 hover:text-brand-green text-2xl focus-visible:text-brand-green">×</button>
-            </div>
-            <div className="flex items-center border-b-2 border-brand-green pb-3 gap-3">
-              <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-              </svg>
-              <input autoFocus value={searchQuery} onChange={e => setSearchQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') {
-            navigate(searchQuery.trim() ? `/products?search=${encodeURIComponent(searchQuery.trim())}` : '/products');
-            setSearchOpen(false);
-          } }} placeholder="Search products" className="flex-1 text-lg outline-none bg-transparent text-brand-charcoal placeholder-gray-400"/>
-            </div>
-          </div>
-        </div>)}
+      {searchOpen && <SearchOverlay onClose={closeSearch} />}
 
       {/* ═══ CART DRAWER ═══════════════════════════════════ */}
       {cartOpen && (<div className="fixed inset-0 z-50 flex justify-end">
