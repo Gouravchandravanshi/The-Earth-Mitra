@@ -185,6 +185,13 @@ export function createGuestRazorpayOrder(checkout) {
   });
 }
 
+export function createCodOrder(checkout) {
+  return request("/orders/guest/cod-order", {
+    method: "POST",
+    body: JSON.stringify(checkout),
+  });
+}
+
 export function verifyGuestPayment(payment) {
   return request("/orders/guest/verify-payment", {
     method: "POST",

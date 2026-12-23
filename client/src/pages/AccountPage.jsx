@@ -78,7 +78,7 @@ function OverviewTab({ onNavigate, orders, ordersLoading }) {
         <h3 className="font-semibold text-brand-charcoal mb-4">My Orders</h3>
         {ordersLoading ? <RowsSkeleton count={1} /> : latestOrder ? <button onClick={() => onNavigate('orders')} className="flex w-full items-center gap-4 rounded-xl border border-gray-100 p-4 text-left transition hover:bg-brand-light focus-visible:bg-brand-light">
           <div className="flex size-16 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100"><span className="text-xl font-bold text-brand-green">{orders.length}</span></div>
-          <div className="flex-1"><p className="text-sm font-semibold text-brand-charcoal">Latest order #{latestOrder._id.slice(-8).toUpperCase()}</p><p className="mt-1 text-xs capitalize text-gray-500">{latestOrder.status} · Payment {latestOrder.paymentInfo?.status || 'pending'} · ₹{Number(latestOrder.totalAmount || 0).toLocaleString('en-IN')}</p></div>
+          <div className="flex-1"><p className="text-sm font-semibold text-brand-charcoal">Latest order #{latestOrder._id.slice(-8).toUpperCase()}</p><p className="mt-1 text-xs capitalize text-gray-500">{latestOrder.status} · {latestOrder.paymentMethod === 'COD' ? 'Cash on Delivery' : `Payment ${latestOrder.paymentInfo?.status || 'pending'}`} · ₹{Number(latestOrder.totalAmount || 0).toLocaleString('en-IN')}</p></div>
           <span className="text-xs font-semibold text-brand-green">View orders</span>
         </button> : <div className="flex items-center gap-4 rounded-xl border border-gray-100 p-4">
           <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -126,7 +126,7 @@ function OrdersTab({ orders, loading, error }) {
         {orders.map(order => <article key={order._id} className="rounded-xl border border-gray-200 p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-3">
             <div><p className="font-semibold text-brand-charcoal">Order #{order._id.slice(-8).toUpperCase()}</p><p className="mt-1 text-xs text-gray-500">Placed {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
-            <div className="text-right"><span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-semibold capitalize text-brand-green-dark">Payment {order.paymentInfo?.status || 'pending'}</span><p className="mt-1 text-xs capitalize text-gray-500">Order {order.status}</p></div>
+            <div className="text-right"><span className="inline-block rounded-full bg-brand-light px-3 py-1 text-xs font-semibold capitalize text-brand-green-dark">{order.paymentMethod === 'COD' ? 'Cash on Delivery' : `Payment ${order.paymentInfo?.status || 'pending'}`}</span><p className="mt-1 text-xs capitalize text-gray-500">Order {order.status}</p></div>
           </div>
           <div className="space-y-3 py-4">{order.items?.map((item, index) => <div key={`${item.product?._id || item.product || item.name}-${index}`} className="flex items-center gap-3">
             <img src={cloudinaryImage(item.image || item.product?.images?.[0]?.url || '', IMAGE_SIZES.thumb)} alt={item.name || item.product?.name || 'Product'} className="size-14 rounded-lg border border-gray-100 bg-gray-50 object-cover"/>

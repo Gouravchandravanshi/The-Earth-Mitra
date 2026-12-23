@@ -1,13 +1,20 @@
 import { cartItemKey } from '../utils/productVariants';
 import { cloudinaryImage, IMAGE_SIZES } from '../utils/cloudinaryImage';
 import BrandLogo from '../components/BrandLogo';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
-import { applyCheckoutCoupon, createGuestRazorpayOrder, verifyGuestPayment } from '../api';
+import { applyCheckoutCoupon, createCodOrder, createGuestRazorpayOrder, verifyGuestPayment } from '../api';
 
 const STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi', 'Jammu & Kashmir', 'Ladakh', 'Puducherry'];
 const blankAddress = () => ({ firstName: '', lastName: '', company: '', street: '', apartment: '', city: '', state: 'Madhya Pradesh', pincode: '', phone: '' });
 const money = (value) => `₹${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+// One key per checkout, so a repeated COD submit cannot place the order twice.
+function newCheckoutKey() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const hex = [...crypto.getRandomValues(new Uint8Array(16))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
 
 let razorpayScript;
 function loadRazorpay() {
@@ -57,6 +64,9 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [couponBusy, setCouponBusy] = useState(false);
   const [error, setError] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('online');
+  const checkoutKey = useRef(null);
+  const cod = paymentMethod === 'cod';
   const [placedOrder, setPlacedOrder] = useState(null);
 
   const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 0), 0), [cartItems]);
@@ -87,14 +97,23 @@ export default function CheckoutPage() {
     setBusy(true);
     setError('');
     try {
-      await loadRazorpay();
-      const checkout = await createGuestRazorpayOrder({
+      const details = {
         email,
         items: cartItems.map(item => ({ productId: item.id || item._id, variantId: item.variantId || undefined, qty: Number(item.qty) })),
         shippingAddress: delivery,
         billingAddress: billingMode === 'same' ? delivery : billing,
         couponCode: coupon?.code || '',
-      });
+      };
+      if (cod) {
+        checkoutKey.current ||= newCheckoutKey();
+        const result = await createCodOrder({ ...details, checkoutKey: checkoutKey.current });
+        setPlacedOrder(result.order);
+        clearCart?.();
+        setBusy(false);
+        return;
+      }
+      await loadRazorpay();
+      const checkout = await createGuestRazorpayOrder(details);
       const options = {
         key: checkout.key_id,
         amount: checkout.amount,
@@ -135,7 +154,7 @@ export default function CheckoutPage() {
       <h1 className="text-2xl font-bold text-brand-charcoal">Order placed successfully</h1>
       <p className="mt-3 text-sm text-gray-700">We’ll send order updates to <strong>{email}</strong>.</p>
       <p className="mt-2 text-sm text-gray-700">Order reference: <strong>{placedOrder._id}</strong></p>
-      <p className="mt-2 text-lg font-bold text-brand-charcoal">Total paid: {money(placedOrder.totalAmount)}</p>
+      <p className="mt-2 text-lg font-bold text-brand-charcoal">{placedOrder.paymentMethod === 'COD' ? 'Pay on delivery' : 'Total paid'}: {money(placedOrder.totalAmount)}</p>
       <Link to="/" className="mt-7 inline-flex rounded-lg bg-brand-green px-6 py-3 font-semibold text-white hover:bg-brand-green-dark focus-visible:bg-brand-green-dark">Continue shopping</Link>
     </section>
   </main>;
@@ -162,8 +181,11 @@ export default function CheckoutPage() {
         </div>
         <div className="mb-8">
           <h2 className="mb-1 text-lg font-bold text-brand-charcoal">Payment</h2>
-          <p className="mb-3 text-xs text-gray-500">Pay securely by UPI, card, net banking, or other methods supported by Razorpay.</p>
-          <div className="rounded-lg border border-brand-border bg-brand-light px-4 py-4 text-sm font-medium text-brand-charcoal">🔒 Razorpay Secure Checkout</div>
+          <p className="mb-3 text-xs text-gray-500">Choose how you want to pay.</p>
+          <div className="overflow-hidden rounded-lg border border-gray-300">
+            <label className="flex cursor-pointer items-start gap-3 border-b border-gray-200 px-4 py-3 text-sm"><input type="radio" name="payment" checked={!cod} disabled={busy} onChange={() => setPaymentMethod('online')} className="mt-1 accent-brand-green-dark"/><span><span className="font-medium text-brand-charcoal">Pay online</span><span className="block text-xs text-gray-500">UPI, card, net banking and more through Razorpay</span></span></label>
+            <label className="flex cursor-pointer items-start gap-3 px-4 py-3 text-sm"><input type="radio" name="payment" checked={cod} disabled={busy} onChange={() => setPaymentMethod('cod')} className="mt-1 accent-brand-green-dark"/><span><span className="font-medium text-brand-charcoal">Cash on Delivery</span><span className="block text-xs text-gray-500">Pay when your order arrives. Available where the courier supports it</span></span></label>
+          </div>
         </div>
         <div className="mb-8">
           <h2 className="mb-3 text-lg font-bold text-brand-charcoal">Billing address</h2>
@@ -174,10 +196,10 @@ export default function CheckoutPage() {
           {billingMode === 'different' && <div className="mt-4"><AddressFields address={billing} setAddress={setBilling} prefix="billing"/></div>}
         </div>
         <button type="submit" disabled={busy || !cartItems.length} className="w-full rounded-lg bg-brand-green py-4 font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 hover:bg-brand-green-dark focus-visible:bg-brand-green-dark">
-          {busy ? <span className="inline-flex items-center gap-2"><span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"/> Starting secure checkout…</span> : `Pay ${money(total)} now`}
+          {busy ? <span className="inline-flex items-center gap-2"><span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"/> {cod ? 'Placing your order…' : 'Starting secure checkout…'}</span> : cod ? `Place order · ${money(total)} on delivery` : `Pay ${money(total)} now`}
         </button>
         {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <p className="mt-4 text-center text-xs text-gray-500">Payment and order are confirmed only after the server verifies Razorpay.</p>
+        <p className="mt-4 text-center text-xs text-gray-500">{cod ? 'No payment is needed now. Please keep the amount ready at delivery.' : 'Payment and order are confirmed only after the server verifies Razorpay.'}</p>
       </section>
 
       <aside className="order-1 border-b border-gray-200 bg-gray-50 px-5 py-8 sm:px-8 lg:order-2 lg:border-b-0 lg:border-l lg:px-7">

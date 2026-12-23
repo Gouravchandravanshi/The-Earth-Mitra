@@ -14,7 +14,7 @@ const getDashboard = async (req, res) => {
         { $match: { "paymentInfo.status": "paid", status: { $ne: "cancelled" } } },
         { $group: { _id: null, revenue: { $sum: "$totalAmount" }, count: { $sum: 1 } } },
       ]),
-      Order.find().select("user totalAmount status paymentInfo.status createdAt shippingAddress.city shippingAddress.state")
+      Order.find().select("user totalAmount status paymentMethod paymentInfo.status createdAt shippingAddress.city shippingAddress.state")
         .populate("user", "name email").sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
       Product.countDocuments({ stock: { $lte: 10 } }),
       Product.find().select("name sku stock price").sort({ stock: 1, _id: 1 }).limit(5).lean(),

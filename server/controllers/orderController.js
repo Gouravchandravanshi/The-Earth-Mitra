@@ -43,17 +43,20 @@ function safeStringEqual(left, right) {
   return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);
 }
 
-const createGuestRazorpayOrder = async (req, res) => {
-  try {
-    if (!razorpay) return res.status(503).json({ message: "Online payments are not configured yet. Add Razorpay credentials to the server environment." });
+const COD_ORDERS_PER_DAY = 3;
+const CHECKOUT_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Builds the trusted price, address and parcel snapshot for both payment methods.
+// Sends the error response itself and returns nothing when the request is not valid.
+async function prepareCheckout(req, res, { cod = false } = {}) {
     const { items, email, shippingAddress, billingAddress, couponCode } = req.body || {};
     const normalizedEmail = String(email || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return res.status(400).json({ message: "Enter a valid email address" });
-    if (!Array.isArray(items) || items.length < 1 || items.length > 50) return res.status(400).json({ message: "Your cart must contain between 1 and 50 products" });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return void res.status(400).json({ message: "Enter a valid email address" });
+    if (!Array.isArray(items) || items.length < 1 || items.length > 50) return void res.status(400).json({ message: "Your cart must contain between 1 and 50 products" });
     const shipTo = cleanAddress(shippingAddress);
     const billTo = billingAddress ? cleanAddress(billingAddress) : shipTo;
-    if (!shipTo) return res.status(400).json({ message: "Enter a valid delivery address with a 10 digit phone number and 6 digit PIN code" });
-    if (!billTo) return res.status(400).json({ message: "Enter a valid billing address" });
+    if (!shipTo) return void res.status(400).json({ message: "Enter a valid delivery address with a 10 digit phone number and 6 digit PIN code" });
+    if (!billTo) return void res.status(400).json({ message: "Enter a valid billing address" });
 
     const quantities = new Map();
     for (const line of items) {
@@ -61,16 +64,16 @@ const createGuestRazorpayOrder = async (req, res) => {
       const variantId = line?.variantId ? String(line.variantId) : null;
       const qty = Number(line?.qty);
       if (!mongoose.isValidObjectId(productId) || (variantId && !mongoose.isValidObjectId(variantId)) || !Number.isInteger(qty) || qty < 1 || qty > 100) {
-        return res.status(400).json({ message: 'One or more cart items are invalid. Refresh your cart and try again.' });
+        return void res.status(400).json({ message: 'One or more cart items are invalid. Refresh your cart and try again.' });
       }
       const key = `${productId}:${variantId || ''}`;
       quantities.set(key, { productId, variantId, qty: (quantities.get(key)?.qty || 0) + qty });
     }
     const lines = [...quantities.values()];
-    if (lines.some(line => line.qty > 100)) return res.status(400).json({ message: 'A variant quantity cannot exceed 100' });
+    if (lines.some(line => line.qty > 100)) return void res.status(400).json({ message: 'A variant quantity cannot exceed 100' });
     const productIds = [...new Set(lines.map(line => line.productId))];
     const products = await Product.find({ _id: { $in: productIds } }).select('name sku price discountPrice stock variants images gallery shippingParcel');
-    if (products.length !== productIds.length) return res.status(400).json({ message: 'A product in your cart is no longer available' });
+    if (products.length !== productIds.length) return void res.status(400).json({ message: 'A product in your cart is no longer available' });
     const productById = new Map(products.map(product => [String(product._id), product]));
     const sharedStock = new Map();
     const shippingItems = [];
@@ -96,13 +99,13 @@ const createGuestRazorpayOrder = async (req, res) => {
       normalizedCouponCode = String(couponCode).trim().toUpperCase();
       const coupon = await Coupon.findOne({ code: normalizedCouponCode });
       if (!coupon || !coupon.isActive || coupon.expiresAt <= new Date() || coupon.usedCount >= coupon.usageLimit) {
-        return res.status(400).json({ message: "This coupon is invalid, expired, or has reached its usage limit" });
+        return void res.status(400).json({ message: "This coupon is invalid, expired, or has reached its usage limit" });
       }
-      if (subtotal < coupon.minOrderAmount) return res.status(400).json({ message: `Minimum order amount for this coupon is ₹${coupon.minOrderAmount}` });
+      if (subtotal < coupon.minOrderAmount) return void res.status(400).json({ message: `Minimum order amount for this coupon is ₹${coupon.minOrderAmount}` });
       discount = Math.round(calculateCouponDiscount(coupon, subtotal) * 100) / 100;
     }
     const totalAmount = Math.round((subtotal + shippingFee - discount) * 100) / 100;
-    if (totalAmount < 1) return res.status(400).json({ message: "The order total must be at least ₹1" });
+    if (totalAmount < 1) return void res.status(400).json({ message: "The order total must be at least ₹1" });
 
     const customerName = `${shipTo.firstName} ${shipTo.lastName}`.trim();
     let parcel;
@@ -112,15 +115,9 @@ const createGuestRazorpayOrder = async (req, res) => {
       try { parcel = packedCart(shippingItems); }
       catch (error) { if (error.status !== 422) throw error; }
     } else {
-      parcel = await checkCheckoutDelivery(shippingItems, shipTo.pincode);
+      parcel = await checkCheckoutDelivery(shippingItems, shipTo.pincode, cod);
     }
-    const razorpayOrder = await razorpay.orders.create({
-      amount: Math.round(totalAmount * 100),
-      currency: "INR",
-      receipt: `guest_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`,
-    });
-    await CheckoutSession.create({
-      razorpayOrderId: razorpayOrder.id,
+    return {
       user: req.user?._id || null,
       items: orderItems,
       customerName,
@@ -136,18 +133,126 @@ const createGuestRazorpayOrder = async (req, res) => {
       totalAmount,
       currency: "INR",
       expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+    };
+}
+
+// Takes the stock and saves the order. Puts the stock back if anything fails.
+async function placeOrder(checkout, payment) {
+  const decremented = [];
+  try {
+    for (const item of checkout.items) {
+      const result = await Product.updateOne(...inventoryUpdate(item));
+      if (!result.modifiedCount) throw Object.assign(new Error(`${item.name} is no longer available in the requested quantity`), { status: 409 });
+      decremented.push(item);
+    }
+    return await Order.create({
+      user: checkout.user || null,
+      guestName: checkout.customerName,
+      guestEmail: checkout.email,
+      guestPhone: checkout.phone,
+      items: checkout.items,
+      shippingAddress: checkout.shippingAddress,
+      parcel: checkout.parcel,
+      billingAddress: checkout.billingAddress,
+      subtotal: checkout.subtotal,
+      shippingFee: checkout.shippingFee,
+      couponCode: checkout.couponCode,
+      totalAmount: checkout.totalAmount,
+      discount: checkout.discount,
+      ...payment,
+    });
+  } catch (error) {
+    for (const item of decremented) await Product.updateOne(...inventoryUpdate(item, true));
+    throw error;
+  }
+}
+
+// The order is already saved here, so a failure must not be reported as a failed
+// order (or refund a payment whose order exists).
+async function completeCheckout(checkout, order) {
+  try {
+    await CheckoutSession.updateOne({ _id: checkout._id }, { $set: { status: "completed", order: order._id } });
+    if (checkout.couponCode) await Coupon.updateOne({ code: checkout.couponCode }, { $inc: { usedCount: 1 } });
+  } catch (error) {
+    console.error("Order saved but checkout bookkeeping failed:", String(order._id), error.message);
+  }
+}
+
+const createGuestRazorpayOrder = async (req, res) => {
+  try {
+    if (!razorpay) return res.status(503).json({ message: "Online payments are not configured yet. Add Razorpay credentials to the server environment." });
+    const snapshot = await prepareCheckout(req, res);
+    if (!snapshot) return;
+    const razorpayOrder = await razorpay.orders.create({
+      amount: Math.round(snapshot.totalAmount * 100),
+      currency: "INR",
+      receipt: `guest_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`,
+    });
+    await CheckoutSession.create({
+      razorpayOrderId: razorpayOrder.id,
+      ...snapshot,
     });
     return res.status(201).json({
       key_id: process.env.RAZORPAY_KEY_ID,
       razorpay_order_id: razorpayOrder.id,
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
-      customer: { name: customerName, email: normalizedEmail, contact: shipTo.phone },
+      customer: { name: snapshot.customerName, email: snapshot.email, contact: snapshot.phone },
     });
   } catch (error) {
     if (error.status) return res.status(error.status).json({ message: error.message });
     if (error.name === "ValidationError") return res.status(400).json({ message: error.message });
     return res.status(500).json({ message: "Unable to start checkout. Please try again." });
+  }
+};
+
+// Cash on delivery: no payment step, so the order is placed right away. The browser
+// sends one checkoutKey per checkout, which makes a double click or retry safe.
+const createCodOrder = async (req, res) => {
+  try {
+    const checkoutKey = String(req.body?.checkoutKey || "");
+    if (!CHECKOUT_KEY.test(checkoutKey)) return res.status(400).json({ message: "Refresh the checkout page and try again" });
+    const sessionId = `cod_${checkoutKey.toLowerCase()}`;
+    const answerExisting = async (session) => {
+      const order = session.order && await Order.findById(session.order);
+      if (order) return res.json({ message: "Order already placed", order });
+      return res.status(409).json({ message: "This order is already being placed. Please wait a moment." });
+    };
+    const existing = await CheckoutSession.findOne({ razorpayOrderId: sessionId });
+    if (existing) return await answerExisting(existing);
+
+    const snapshot = await prepareCheckout(req, res, { cod: true });
+    if (!snapshot) return;
+    // Nothing is paid up front, so limit how much stock one customer can hold.
+    const recent = await Order.countDocuments({
+      paymentMethod: "COD", status: "processing",
+      createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      $or: [{ guestPhone: snapshot.phone }, { guestEmail: snapshot.email }],
+    });
+    if (recent >= COD_ORDERS_PER_DAY) return res.status(429).json({ message: "You already have several Cash on Delivery orders in progress. Please pay online for this order." });
+
+    let session;
+    try {
+      session = await CheckoutSession.create({ ...snapshot, razorpayOrderId: sessionId, status: "processing" });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      const other = await CheckoutSession.findOne({ razorpayOrderId: sessionId });
+      return other ? await answerExisting(other) : res.status(409).json({ message: "This order is already being placed. Please wait a moment." });
+    }
+    let order;
+    try {
+      order = await placeOrder(session, { paymentMethod: "COD", paymentInfo: { status: "pending" } });
+    } catch (error) {
+      await CheckoutSession.deleteOne({ _id: session._id });
+      throw error;
+    }
+    await completeCheckout(session, order);
+    await sendOrderConfirmationEmail(order._id);
+    return res.status(201).json({ message: "Order placed successfully", order });
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
+    if (error.name === "ValidationError") return res.status(400).json({ message: error.message });
+    return res.status(500).json({ message: "Unable to place your order. Please try again." });
   }
 };
 
@@ -186,40 +291,17 @@ const verifyGuestPayment = async (req, res) => {
     );
     if (!claimed) return res.status(409).json({ message: "This payment is already being processed" });
 
-    const decremented = [];
     try {
-      for (const item of claimed.items) {
-        const result = await Product.updateOne(...inventoryUpdate(item));
-        if (!result.modifiedCount) throw new Error(`${item.name} is no longer available in the requested quantity`);
-        decremented.push(item);
-      }
-      const order = await Order.create({
-        user: claimed.user || null,
-        guestName: claimed.customerName,
-        guestEmail: claimed.email,
-        guestPhone: claimed.phone,
-        items: claimed.items,
-        shippingAddress: claimed.shippingAddress,
-        parcel: claimed.parcel,
-        billingAddress: claimed.billingAddress,
-        subtotal: claimed.subtotal,
-        shippingFee: claimed.shippingFee,
-        couponCode: claimed.couponCode,
-        totalAmount: claimed.totalAmount,
-        discount: claimed.discount,
+      const order = await placeOrder(claimed, {
         paymentInfo: { razorpay_order_id: razorpayOrderId, razorpay_payment_id: paymentId, status: "paid" },
       });
-      if (claimed.couponCode) {
-        await Coupon.updateOne({ code: claimed.couponCode }, { $inc: { usedCount: 1 } });
-      }
-      await CheckoutSession.updateOne({ _id: claimed._id }, { $set: { status: "completed", order: order._id } });
+      await completeCheckout(claimed, order);
       // Email delivery is best-effort after the paid order has been committed.
       // The mail helper handles its own failures so a Resend outage cannot
       // turn a successful payment into an order failure or refund.
       await sendOrderConfirmationEmail(order._id);
       return res.status(201).json({ message: "Order placed successfully", order });
     } catch (error) {
-      for (const item of decremented) await Product.updateOne(...inventoryUpdate(item, true));
       try {
         await razorpay.payments.refund(paymentId, { amount: payment.amount });
         await CheckoutSession.updateOne({ _id: claimed._id }, { $set: { status: "refunded" } });
@@ -335,6 +417,7 @@ const updateOrderStatus = async (req, res) => {
 };
 
 module.exports = {
+  createCodOrder,
   createGuestRazorpayOrder,
   verifyGuestPayment,
   createRazorpayOrder,
